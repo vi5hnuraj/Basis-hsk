@@ -162,7 +162,7 @@
             </div>
           </div>
 
-          <div class="card">
+          <div class="card card-log">
             <div class="card-head">
               <span>Execution log</span>
               <select id="logFilter" aria-label="Filter execution log">
@@ -184,6 +184,13 @@
                 </tbody>
               </table>
             </div>
+          </div>
+
+          <div class="card card-dark" id="evidence">
+            <span class="badge">INSPECT, DON’T TRUST</span>
+            <h3>A record for every result.</h3>
+            <p>Every decision is logged with its gap, modelled cost and outcome. Download the session as JSON and recompute the edge yourself.</p>
+            <button class="btn btn-solid btn-sm" id="evidenceBtn2">Download evidence JSON</button>
           </div>
         </div>
 
@@ -252,12 +259,6 @@
             </div>
           </div>
 
-          <div class="card card-dark" id="evidence">
-            <span class="badge">INSPECT, DON’T TRUST</span>
-            <h3>A record for every result.</h3>
-            <p>Every decision is logged with its gap, modelled cost and outcome. Download the session as JSON and recompute the edge yourself.</p>
-            <button class="btn btn-solid btn-sm" id="evidenceBtn2">Download evidence JSON</button>
-          </div>
         </div>
 
       </div>

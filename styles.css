@@ -96,7 +96,7 @@ h1{font-size:clamp(38px,4.6vw,62px);line-height:1.02;letter-spacing:-.035em;font
 .footnote{margin-top:16px;font-size:11px;color:var(--dimmer);line-height:1.5}
 
 /* sections */
-.section{padding:78px 0;border-bottom:1px solid var(--line)}
+.section{padding:64px 0;border-bottom:1px solid var(--line)}
 .sec-head{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:end;margin-bottom:46px}
 h2{font-size:clamp(25px,2.7vw,34px);line-height:1.14;letter-spacing:-.03em;font-weight:520;max-width:20ch}
 .sec-head .muted{font-size:14.5px;max-width:46ch;justify-self:end}
@@ -139,10 +139,13 @@ h2{font-size:clamp(25px,2.7vw,34px);line-height:1.14;letter-spacing:-.03em;font-
 .dec-meta{margin-top:9px;font-family:var(--mono);font-size:11px;color:var(--dimmer)}
 
 /* table */
-.table-wrap{overflow-x:auto;margin:0 -4px}
+.table-wrap{overflow:auto;max-height:420px;margin:0 -4px}
+/* the log sits in its own fixed box so the section height stays predictable */
+.card-log .table-wrap{height:360px;max-height:360px;padding:2px 10px 4px;border:1px solid var(--line-soft);border-radius:10px;background:#0b0b0e}
 table.log{width:100%;border-collapse:collapse;font-size:12.4px;font-family:var(--mono)}
 table.log th{text-align:left;font-weight:400;font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--dimmer);padding:0 10px 9px;border-bottom:1px solid var(--line)}
 table.log td{padding:10px;border-bottom:1px solid var(--line-soft);white-space:nowrap;color:#c5c5cd}
+table.log thead th{position:sticky;top:0;background:var(--panel);z-index:1}
 table.log tr:last-child td{border-bottom:0}
 table.log tr:hover td{background:#101014}
 table.log tr.empty td{color:var(--dimmer);text-align:center;padding:26px 10px}
@@ -213,7 +216,7 @@ textarea:focus{border-color:#3a3a44}
 .g-try:hover{text-decoration:underline}
 
 /* guarantees */
-.guarantees{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:22px}
+.guarantees{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:22px;align-items:start}
 .guarantee{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px}
 .g-key{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;color:var(--accent);margin-bottom:10px}
 .guarantee p{font-size:12.8px;color:var(--dim);line-height:1.6}
