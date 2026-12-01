@@ -587,7 +587,20 @@ function tick() {
   stepMarket();
   managePosition(Date.now());
 
-  if (S.running && !S.halted) attempt(Date.now());
+  if (S.running && !S.halted) {
+    attempt(Date.now());
+  } else if (S.halted && Date.now() - (S.lastHaltLog || 0) > 6000) {
+    // A halted session still reports: the log shows it is refusing, rather than
+    // going silent and looking broken.
+    S.lastHaltLog = Date.now();
+    S.log.unshift({
+      t: new Date().toISOString(), pair: S.pair, route: 'Halted · no trade', sizeUsdt: 0,
+      gapBps: 0, costBps: 0, netBps: 0, sworn: null, realised: null, status: 'SKIPPED'
+    });
+    if (S.log.length > MAX_ROWS) S.log.pop();
+    S.skips++;
+    renderLog();
+  }
 
   S.history.push(S.pnl);
   if (S.history.length > 120) S.history.shift();
