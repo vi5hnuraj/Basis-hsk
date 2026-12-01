@@ -9,6 +9,7 @@ interface Vm {
     function envUint(string calldata) external view returns (uint256);
     function startBroadcast(uint256 privateKey) external;
     function stopBroadcast() external;
+    function addr(uint256 privateKey) external pure returns (address);
 }
 
 /// @notice Deploys a BASIS session and opens it with the given policy.
@@ -30,6 +31,7 @@ contract Deploy {
 
     function run() external returns (address session, address vault) {
         uint256 pk = vm.envUint("PRIVATE_KEY");
+        address deployer = vm.addr(pk);
         address quote = vm.envAddress("QUOTE_TOKEN");
         address risk = vm.envAddress("RISK_TOKEN");
         address router = vm.envAddress("SWAP_ROUTER");
@@ -56,9 +58,17 @@ contract Deploy {
             })
         );
         // The depositer vault is optional: deploy it when DEPLOY_VAULT=true.
+        // Roles: the deployer owns it, the agent operates it, and the session is
+        // the only address that may hold working capital.
         if (_envOr("DEPLOY_VAULT", 0) == 1) {
-            vault = address(new BasisVault(quote, agent, session, agent));
+            vault = address(new BasisVault(quote, deployer, agent, agent));
+            BasisVault(vault).setRoles(deployer, agent, agent, session);
         }
+
+        // Open the session so the deployed state is live. Equity is zero until the
+        // session is funded; call startSession() again after the first deposit to
+        // set the drawdown/daily-loss baselines against real capital.
+        BasisSession(session).startSession();
 
         vm.stopBroadcast();
     }

@@ -39,7 +39,7 @@ basis/
 ├── contracts/                           Foundry project, solc 0.8.30
 │   ├── src/BasisSession.sol             bounded session + profit floor
 │   ├── src/BasisVault.sol               depositor vault, fees, epochs
-│   ├── test/BasisSession.t.sol          10 tests
+│   ├── test/BasisSession.t.sol          24 tests
 │   ├── test/BasisVault.t.sol            14 tests
 │   ├── test/Mocks.sol                   ERC20 + constant-product router mocks
 │   └── script/Deploy.s.sol              environment-driven deploy
@@ -97,14 +97,16 @@ In `--live` mode the agent verifies it is on chain 177, reads the pool reserves 
 
 ```bash
 cd basis/contracts
-forge test          # 10 passing
+forge test          # 38 passing
 forge build
 ```
 
-Both contracts are covered by `forge test` (24 tests):
+Both contracts are covered by `forge test` (38 tests):
 
 ```
-BasisSession  10 passed   edge gate, size, cooldown, staleness, drawdown, roles
+BasisSession  24 passed   edge gate, size, cooldown, staleness, drawdown, roles,
+                          sworn notes, receipts, throttling, permissionless stop,
+                          risk-reducing exit
 BasisVault    14 passed   shares, perf fee, NAV bounds, epochs, haircut, exit fee
 ```
 
@@ -130,9 +132,11 @@ The agent is not fire-and-forget. It holds one position at a time and closes it 
 | stop | the pool moves `STOP_BPS` (default 120) against the entry |
 | timeout | the position is older than `MAX_HOLD_SEC` (default 900) |
 
-In live mode the exit is a real SELL with its own sworn note and profit floor, not a bookkeeping entry.
-Only the pool-cheap side is traded: selling into a rich pool would need HSK inventory on the exchange,
-which this session does not hold, and the agent says so instead of pretending.
+In live mode the exit is a real SELL through `closePosition()`, not a bookkeeping entry: the whole inventory
+leaves with a slippage floor and no edge requirement, because the entry floor must never be able to trap a
+losing position. If the agent restarts holding inventory, it adopts that position from the chain instead of
+treating itself as flat. Only the pool-cheap side is traded: selling into a rich pool would need HSK
+inventory on the exchange, which this session does not hold, and the agent says so instead of pretending.
 
 ### Sworn predictions and self-throttling
 
@@ -162,7 +166,7 @@ agent can risk next. The site shows the budget and the sworn accuracy next to th
 
 The profit floor is `minOutRaw`, checked twice: the router reverts if the pool cannot deliver it, and the contract independently requires that output to beat fair value by `minEdgeBps`. A losing fill cannot settle — it can only fail.
 
-`checkDrawdown(fairPrice)` is a separate persistent action so a halt survives even when the trade that revealed it reverts.
+`pokeDayLock(fairPrice)` is a separate persistent action so the daily lock survives even when the trade that revealed it reverts.
 
 ### Deploy
 
@@ -190,9 +194,14 @@ point it at the session with `setRoles(owner, operator, feeRecipient, session)`,
 
 ## Status — what is real and what is not
 
-Real and verified here: contract logic and 10 unit tests, agent decision loop, mainnet connectivity (chain 177), the site.
+Real and verified here: contract logic and **38 unit tests**, the agent decision loop (simulation and
+live read-only), mainnet connectivity on chain 177 reading the live `WHSK/USDT` pool, and the site.
+The HSKSwap router, factory, pool and token addresses in `config/addresses.json` are verified on chain,
+not copied from a doc.
 
-Not done yet: no deployment to HSK mainnet, no HSKSwap pool or router address configured, no live exchange price endpoint wired. Those are configuration, not code — the agent reads both from environment variables. The site's prices are simulated.
+Not done yet: no live fair-price feed from HashKey Exchange (the fair side is simulated around the real
+pool and the agent says so), no USDT working capital in a session, and — until the deploy transaction
+confirms — no mainnet address. The site's prices are simulated and labelled as such.
 
 ## Why BASIS is original
 
@@ -209,5 +218,7 @@ together:
   high-water mark, and a shortfall index that haircuts every claim pro rata rather than letting the
   first claimant drain the pool.
 
-All of it is enforced on HSK Chain Mainnet (chain ID 177) against the live `WHSK/USDT` pool. The
-dashboard's prices are simulated and labelled as such; nothing on the page touches the chain.
+All of it is implemented in BASIS's own contracts, which are tested against the live `WHSK/USDT` pool
+state on HSK Chain Mainnet (chain ID 177) — the pool, router and factory addresses above were read from
+the chain itself. The deployed mainnet addresses appear in the footer once the deploy transaction
+confirms. The dashboard's prices are simulated and labelled as such; nothing on the page touches the chain.

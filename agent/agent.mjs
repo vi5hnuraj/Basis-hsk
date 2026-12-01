@@ -181,18 +181,26 @@ function exitReason(fair, pool, nowMs) {
 }
 
 const SESSION_ABI = parseAbi([
-  'function swear(uint8 direction, uint256 predictedBps, uint256 fairPrice, uint256 observedAt, uint256 ttlSec) returns (uint256)',
+  'function swear(uint8 direction, uint256 predictedBps, uint256 fairPrice, uint256 poolPrice, uint256 observedAt, uint256 ttlSec) returns (uint256)',
   'function noteCount() view returns (uint256)',
   'function sizeBps() view returns (uint16)',
   'function effectiveMaxTradeQuoteRaw() view returns (uint256)',
   'function execute(uint256 noteId, uint8 direction, uint256 amountInRaw, uint256 minOutRaw, uint256 fairPrice, uint256 fairObservedAt) returns (uint256)',
-  'function checkDrawdown(uint256 fairPrice)',
+  'function closePosition(uint256 minOutRaw) returns (uint256)',
+  'function pokeDayLock(uint256 fairPrice)',
   'function halted() view returns (bool)',
   'function paused() view returns (bool)',
   'function lastFairPrice() view returns (uint256)',
   'function equityQuoteRaw(uint256 fairPrice) view returns (uint256)',
   'function riskToken() view returns (address)',
-  'function pool() view returns (address)'
+  'function pool() view returns (address)',
+  'function policy() view returns (uint256 maxTradeQuoteRaw, uint16 minEdgeBps, uint16 maxDrawdownBps, uint16 dailyLossLimitBps, uint16 maxBasisBps, uint16 stopBps, uint16 exitSlippageBps, uint16 maxFairDeviationBps, uint32 cooldownSec, uint32 fairMaxAgeSec, uint64 validUntil)',
+  'function predictions(uint256 noteId) view returns (uint8 direction, uint256 predictedBps, uint256 fairPrice, uint256 poolPrice, uint256 observedAt, uint256 expiresAt)'
+]);
+
+const ERC20_ABI = parseAbi([
+  'function balanceOf(address) view returns (uint256)',
+  'function decimals() view returns (uint8)'
 ]);
 
 const POOL_ABI = parseAbi([
@@ -390,6 +398,44 @@ async function main() {
       if (msg.includes('is bound to')) throw new Error(msg);
       console.warn(`session binding check skipped: ${msg}`);
     }
+    // The contract enforces its own minEdgeBps: a floor built for a smaller
+    // edge is rejected as EdgeTooSmall. Follow the policy that is actually on
+    // chain whenever it is stricter than the local setting.
+    try {
+      const p = await publicClient.readContract({ address: CFG.session, abi: SESSION_ABI, functionName: 'policy' });
+      const onchainMinEdge = Number(p[1]);
+      if (onchainMinEdge > CFG.minEdgeBps) {
+        console.log(`on-chain policy requires ${onchainMinEdge} bps edge; raising local ${CFG.minEdgeBps} → ${onchainMinEdge}`);
+        CFG.minEdgeBps = onchainMinEdge;
+      }
+    } catch {
+      /* older session without policy(): keep the local setting */
+    }
+
+    // A restart must not leave inventory unmanaged, nor buy a second time on
+    // top of it: adopt whatever the session actually holds as the open
+    // position, priced from the note that bought it.
+    try {
+      const held = await publicClient.readContract({
+        address: CFG.riskToken, abi: ERC20_ABI, functionName: 'balanceOf', args: [CFG.session]
+      });
+      if (held > 0n) {
+        const count = await publicClient.readContract({ address: CFG.session, abi: SESSION_ABI, functionName: 'noteCount' });
+        const note = await publicClient.readContract({ address: CFG.session, abi: SESSION_ABI, functionName: 'predictions', args: [count] });
+        const entryPool = Number(note[3]) / 1e18;
+        const entryFair = Number(note[2]) / 1e18;
+        const riskHuman = Number(held) / 10 ** CFG.riskDecimals;
+        POS.open = {
+          entryPool: entryPool || entryFair, entryFair: entryFair || entryPool,
+          sizeUsdt: riskHuman * (entryFair || entryPool), at: Date.now(),
+          predicted: Number(note[1]), pair: CFG.pairName, recovered: true
+        };
+        console.log(`adopted open position from the session: ${riskHuman.toFixed(6)} ${CFG.pairName.split('/')[0]}, entry pool ${POS.open.entryPool.toFixed(4)}`);
+      }
+    } catch {
+      /* no session code yet, or a read-only endpoint: stay flat */
+    }
+
     if (CFG.key) {
       const account = privateKeyToAccount(CFG.key);
       wallet = createWalletClient({ account, transport: http(CFG.rpcUrl) });
@@ -426,38 +472,25 @@ async function main() {
         const entry = POS.open;
         POS.open = null;
 
-        // Live mode closes on chain too: sell the inventory back to quote.
+        // Live mode closes on chain too. An exit is risk reduction, not an
+        // entry: closePosition() sells the whole inventory with only a
+        // slippage floor, so a losing position can always be closed — an
+        // execute() based exit would demand an edge the market no longer has.
         if (LIVE && wallet) {
-          const fairPriceRaw = BigInt(Math.round(fair * 1e18));
-          const scale = 10n ** BigInt(CFG.riskDecimals - CFG.quoteDecimals);
-          const amountInRisk = (BigInt(Math.round(entry.sizeUsdt * 1e6)) * 10n ** 18n * scale) / fairPriceRaw;
-          const minOutQuote = (BigInt(Math.round(entry.sizeUsdt * 1e6)) * BigInt(10000 + CFG.minEdgeBps)) / 10000n;
-          const observedAt = BigInt(Math.floor(fairAt / 1000));
-          const poolPriceRaw = BigInt(Math.round(pool * 1e18));
-          const swearHash = await wallet.writeContract({
-            address: CFG.session,
-            abi: SESSION_ABI,
-            functionName: 'swear',
-            args: [1, BigInt(Math.max(1, Math.round(m.netBps))), fairPriceRaw, poolPriceRaw, observedAt, 120n]
-          });
-          await publicClient.waitForTransactionReceipt({ hash: swearHash });
-          const noteId = await publicClient.readContract({
-            address: CFG.session,
-            abi: SESSION_ABI,
-            functionName: 'noteCount'
-          });
+          // 5% slippage floor: an exit worth taking must not fail on pool
+          // impact, and closePosition still refuses a fill below this.
+          const minOutQuote = (BigInt(Math.round(entry.sizeUsdt * 1e6)) * 9500n) / 10000n;
           const exitTx = await wallet.writeContract({
             address: CFG.session,
             abi: SESSION_ABI,
-            functionName: 'execute',
-            args: [noteId, 1, amountInRisk, minOutQuote, fairPriceRaw, observedAt]
+            functionName: 'closePosition',
+            args: [minOutQuote]
           });
           record({
             ...base,
             action: 'EXIT_SENT',
             exitReason: reason,
             tx: exitTx,
-            amountInRisk: amountInRisk.toString(),
             minOutQuote: minOutQuote.toString()
           });
           return;

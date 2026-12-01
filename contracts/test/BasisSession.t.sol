@@ -356,4 +356,40 @@ contract BasisSessionTest {
         vm.expectRevert(BasisSession.NotOwner.selector);
         _policy(2e6, 1, 100, 0, 100, 0);
     }
+
+    /// The entry floor must not be able to trap a losing position: the agent
+    /// has to be able to sell even when the sale realises a loss.
+    function testClosePositionSellsBelowEntryFloor() public {
+        uint256 note = swear(1000, FAIR, 300);
+        buy(note, 2e6, minOutFor(2e6), FAIR);
+        uint256 riskHeld = whsk.balanceOf(address(session));
+        require(riskHeld > 0, "should hold inventory");
+
+        // The pool falls: an execute() based exit can no longer clear the edge floor.
+        pool.setPrice(76e15);
+        uint256 quoteBefore = usdt.balanceOf(address(session));
+
+        vm.prank(agent);
+        uint256 quoteOut = session.closePosition(1);
+
+        require(quoteOut > 0, "close should return quote");
+        assertEqU(whsk.balanceOf(address(session)), 0, "inventory cleared");
+        assertEqU(usdt.balanceOf(address(session)), quoteBefore + quoteOut, "quote booked");
+        assertEqU(session.tradeCount(), 2, "trade counted");
+    }
+
+    function testClosePositionRequiresAgent() public {
+        uint256 note = swear(1000, FAIR, 300);
+        buy(note, 2e6, minOutFor(2e6), FAIR);
+
+        vm.prank(address(0xBAD));
+        vm.expectRevert(BasisSession.NotAgent.selector);
+        session.closePosition(1);
+    }
+
+    function testClosePositionWhenFlatReverts() public {
+        vm.prank(agent);
+        vm.expectRevert(BasisSession.NothingToSell.selector);
+        session.closePosition(1);
+    }
 }

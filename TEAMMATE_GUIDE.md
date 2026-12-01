@@ -101,16 +101,16 @@ performance fee, exit fee, shortfall index, bounded NAV reporting.
 `slot0`, gets a fair price, computes the edge after costs, swears, executes, and manages the
 position (hold → exit on converged / stop / timeout).
 
-**Step 7 — Tested.** **35 Foundry tests** (21 session + 14 vault, `forge test`) covering the
-profit floor, the band guard, the stop, receipts, throttling, drawdown, fees, epochs and the
-shortfall index.
+**Step 7 — Tested.** **38 Foundry tests** (24 session + 14 vault, `forge test`) covering the
+profit floor, the band guard, the stop, receipts, throttling, drawdown, the risk-reducing exit,
+fees, epochs and the shortfall index.
 
 **Step 8 — Ran it against mainnet.** `node agent/agent.mjs --live` reads the real pool
 (0.07966) and refuses to trade because the real gap (~10 bps) is smaller than the real cost
 (~70 bps). That refusal is the product working.
 
-> **Git note:** `basis/` is **not a git repository yet**. There are no commits to trace. The
-> first thing to do before submission is `git init` + one clean commit (see §4).
+> **Git:** the submission repo is **github.com/vi5hnuraj/Basis-hsk**, nine commits, no vendored code.
+> A clean worktree of its `main` is what gets deployed.
 
 ---
 
@@ -133,6 +133,7 @@ to trade inside limits it cannot change.
 | Daily loss lock | `dayStartEquityQuoteRaw`, `pokeDayLock`, `dayLocked`, `_dailyFloor` | a bad day stops itself and stays stopped |
 | Drawdown halt | `maxDrawdownBps`, `_drawdownFloor`, `Halted` | measured on equity, not in the agent's log |
 | Permissionless stop | `poolPrice`, `emergencyExit`, `StopNotTriggered` | the stop works while the agent is offline |
+| Closing at a loss | `closePosition`, `PositionClosed` | an exit is risk reduction, so the entry floor cannot trap it |
 | Chained receipts | `receiptHead`, `receipt`, `ReceiptChained` | settled history cannot be rewritten |
 | Cooldown | `cooldownSec`, `lastTradeAt`, `Cooldown` | one fill at a time, not a loop |
 
@@ -207,7 +208,7 @@ basis/
 | Thing | Evidence |
 |---|---|
 | Contracts compile | `forge build` → *Compiler run successful* |
-| Contracts behave | `forge test` → **35 passed, 0 failed** (21 + 14) |
+| Contracts behave | `forge test` → **38 passed, 0 failed** (24 + 14) |
 | Real pool read on mainnet | agent prints `pool: 0.07966` from `slot0` |
 | Agent refuses bad trades | live run: gap ~10.7 bps, cost 70 bps → `SKIP` with the reason |
 | Full position cycle | sim: `FILL → HOLD → EXIT (converged)` |
@@ -223,7 +224,7 @@ basis/
 | 1 | **Mainnet deployment** of `BasisSession` + `BasisVault` | a funded wallet (§5) | `deploy-mainnet.sh` is ready |
 | 2 | **Funded session** with USDT | same | one `cast send` after deploy |
 | 3 | **Live fair price** from HashKey Exchange | public mark-price endpoint | until then the fair side is simulated around the real pool; the agent says so |
-| 4 | **Git push** | us | `basis/` is not a repo yet |
+| 4 | ~~**Git push**~~ **done** | — | `github.com/vi5hnuraj/Basis-hsk` |
 | 5 | **Demo video** | us | script: dashboard → live run → stop test → deploy tx |
 | 6 | ~~Dashboard does not show receipt hashes~~ **done** | — | the demo now chains a demo hash per settlement (`receiptHead` panel), and `Simulate a pool crash` shows the permissionless stop live |
 

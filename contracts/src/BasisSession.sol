@@ -153,6 +153,7 @@ contract BasisSession {
     event DayLocked(uint256 day, uint256 equityQuoteRaw, uint256 limitQuoteRaw);
     event ReceiptChained(uint256 indexed noteId, bytes32 receiptHash, bytes32 previousHead);
     event StopExecuted(uint256 poolPrice, uint256 fairPrice, uint256 riskSold, uint256 quoteOut, address indexed caller);
+    event PositionClosed(uint256 riskSold, uint256 quoteOut, uint256 equityAfterQuoteRaw, address indexed caller);
     event Halted(uint256 equityQuoteRaw, uint256 floorQuoteRaw);
     event Paused(bool paused);
     event Deposited(address indexed token, uint256 amountRaw);
@@ -352,6 +353,33 @@ contract BasisSession {
 
         halted = true;
         emit StopExecuted(pp, lastFairPrice, riskBal, quoteOut, msg.sender);
+    }
+
+    /// @notice Risk-reducing exit. Sells the session's whole risk inventory at
+    ///         market with only a slippage floor and no edge requirement: the
+    ///         entry floor must not be able to trap a losing position, or the
+    ///         agent could never close one. Drawdown still applies afterwards.
+    function closePosition(uint256 minOutRaw) external returns (uint256 amountOutRaw) {
+        if (msg.sender != agent) revert NotAgent();
+        if (paused || halted) revert SessionClosed();
+        if (block.timestamp > policy.validUntil) revert SessionClosed();
+        if (minOutRaw == 0) revert InvalidConfig();
+
+        uint256 riskBal = riskToken.balanceOf(address(this));
+        if (riskBal == 0) revert NothingToSell();
+
+        lastTradeAt = block.timestamp;
+        amountOutRaw = _swap(Direction.SELL, riskBal, minOutRaw);
+        tradeCount++;
+
+        uint256 equity = equityQuoteRaw(lastFairPrice);
+        if (equity > peakEquityQuoteRaw) peakEquityQuoteRaw = equity;
+        emit PositionClosed(riskBal, amountOutRaw, equity, msg.sender);
+
+        if (lastFairPrice != 0 && startEquityQuoteRaw != 0 && equity < _drawdownFloor()) {
+            halted = true;
+            emit Halted(equity, _drawdownFloor());
+        }
     }
 
     function equityQuoteRaw(uint256 fairPrice) public view returns (uint256) {
