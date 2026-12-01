@@ -192,7 +192,7 @@ basis/
 │   │   ├── BasisSession.sol   # agent guard rails, sworn notes, stop, receipts
 │   │   └── BasisVault.sol     # depositer vault, fees, epochs, shortfall
 │   ├── test/
-│   │   ├── BasisSession.t.sol # 21 tests
+│   │   ├── BasisSession.t.sol # 24 tests
 │   │   ├── BasisVault.t.sol   # 14 tests
 │   │   └── Mocks.sol          # ERC20 + V3 pool/factory/router mocks
 │   └── script/
@@ -243,7 +243,7 @@ cd basis
 ```bash
 cd contracts
 forge build          # expect: Compiler run successful
-forge test           # expect: 21 passed … and … 14 passed, 0 failed
+forge test           # expect: 24 passed … and … 14 passed, 0 failed
 cd ..
 ```
 
