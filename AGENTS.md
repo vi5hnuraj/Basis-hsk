@@ -68,12 +68,16 @@ Explorer: `https://testnet-explorer.hskchain.net/address/<address>`
 
 | What | Transaction hash |
 |---|---|
-| Fill, note 7 | `0xb78d1a79f2d2fce7f9bd58065a3bf1c728c4b4d93be64a511d6ef86667715fd4` |
-| Fill, note 1 | `0xde8488857da7bcbfbfd3292a5732d7ebe90a45ac8870f49dad8c9710efddc6fe` |
-| Fill, note 2 | `0x8047afc64de61c99661f6a54e1fe6c951b9964686ef77eca92e9ef77dda9cc3d` |
-| Position exit (converged) | `0xdddf34239fb3d34d3c007e88f1cdd27805a9e38ca87106801e476ee44c37f6c1` |
+| Policy pinned on chain (2.00 USDT cap, 25 bps min edge, 120 bps stop, 30 s cooldown) | `0x861304a4291cb69640b2f559b1b02eabc09ea79f0d97345adf0828174dd4fd91` |
+| Session opened with 15.00 test USDT | `0x9845a24d0a69e26469792123cbc00bcc08859aa07915bb9f072716d24671db57` |
+| Cycle 1 — swore 186 bps on a 250 bps gap | `0x623cf599a040381bb6072292603d23a15dcf334f1445dcb90ffdbb83983d1cbb` |
+| Cycle 1 — fill, 2.00 test USDT of WHSK | `0x622cbd6b70f03916078145601c86f25449dcaa7f3b9d13aaac75121d1f69f66c` |
+| Cycle 1 — position closed (converged) | `0x1210759bf81b15cf6b878886b1c9f0fdf60e7670535a82eeb87c21784ce874a5` |
+| Cycle 2 — swore 187 bps on a 250 bps gap | `0x0e30da18decfa7fd12d3eb9bd3e3ed7bcdf9b0fa5bd409a50c83b2f9f317cfa7` |
+| Cycle 2 — fill, 2.00 test USDT of WHSK | `0xc18527b20d320db000a49fd55e1bc96e8bba0a7a64a0e981f935bc78aebb8d9d` |
+| Cycle 2 — position closed (converged) | `0x750bf71e9361afd0efdade86b98916ec35f17f2263cc620361b38cca9be19bec` |
 
-Two graded cycles: 15.000000 → **15.074803** test USDT, 2 sworn notes, 2 hits / 0 misses, inventory flat.
+Two graded cycles: 15.000000 → **15.074803** test USDT, 2 sworn notes, 2 hits / 0 misses, inventory flat (read from `equityQuoteRaw` and `score()` with `eth_call`).
 
 ## How to run
 

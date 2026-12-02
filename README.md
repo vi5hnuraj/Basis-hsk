@@ -41,19 +41,24 @@ graded a hit or a miss — and a miss halves what the agent may risk next.
 
 ## Proof on testnet (chain 133)
 
-Executed 1 December 2026, 17:24–17:37 UTC against the deployed session above. The exchange side is
+Executed 2 December 2026, 08:19–08:33 UTC against the deployed session above. The exchange side is
 HashKey Exchange's own public HSK/USDT ticker, polled with no key; the DEX side is the reference pool.
 
 | Step | What happened | Transaction |
 |---|---|---|
-| 1 | Agent swore 134 bps net and bought 2.00 test USDT of WHSK (note 7) | [`0xb78d1a79f2d2fce7f9bd58065a3bf1c728c4b4d93be64a511d6ef86667715fd4`](https://testnet-explorer.hskchain.net/tx/0xb78d1a79f2d2fce7f9bd58065a3bf1c728c4b4d93be64a511d6ef86667715fd4) |
-| 2 | Same edge taken again on the next cycle (note 1) | [`0xde8488857da7bcbfbfd3292a5732d7ebe90a45ac8870f49dad8c9710efddc6fe`](https://testnet-explorer.hskchain.net/tx/0xde8488857da7bcbfbfd3292a5732d7ebe90a45ac8870f49dad8c9710efddc6fe) |
-| 3 | And once more (note 2) | [`0x8047afc64de61c99661f6a54e1fe6c951b9964686ef77eca92e9ef77dda9cc3d`](https://testnet-explorer.hskchain.net/tx/0x8047afc64de61c99661f6a54e1fe6c951b9964686ef77eca92e9ef77dda9cc3d) |
-| 4 | Gap converged inside 8 bps; the agent closed the position by itself | [`0xdddf34239fb3d34d3c007e88f1cdd27805a9e38ca87106801e476ee44c37f6c1`](https://testnet-explorer.hskchain.net/tx/0xdddf34239fb3d34d3c007e88f1cdd27805a9e38ca87106801e476ee44c37f6c1) |
+| 1 | Policy pinned on chain: 2.00 USDT per trade, 25 bps minimum edge, 120 bps stop, 30 s cooldown | [`0x861304a4291cb69640b2f559b1b02eabc09ea79f0d97345adf0828174dd4fd91`](https://testnet-explorer.hskchain.net/tx/0x861304a4291cb69640b2f559b1b02eabc09ea79f0d97345adf0828174dd4fd91) |
+| 2 | Session opened with 15.00 test USDT | [`0x9845a24d0a69e26469792123cbc00bcc08859aa07915bb9f072716d24671db57`](https://testnet-explorer.hskchain.net/tx/0x9845a24d0a69e26469792123cbc00bcc08859aa07915bb9f072716d24671db57) |
+| 3 | Cycle 1 — swore **186 bps** on a 250 bps gap (fair 0.08143 vs pool 0.079394) | [`0x623cf599a040381bb6072292603d23a15dcf334f1445dcb90ffdbb83983d1cbb`](https://testnet-explorer.hskchain.net/tx/0x623cf599a040381bb6072292603d23a15dcf334f1445dcb90ffdbb83983d1cbb) |
+| 4 | Bought **2.00 test USDT** of WHSK, floor 24.62 WHSK | [`0x622cbd6b70f03916078145601c86f25449dcaa7f3b9d13aaac75121d1f69f66c`](https://testnet-explorer.hskchain.net/tx/0x622cbd6b70f03916078145601c86f25449dcaa7f3b9d13aaac75121d1f69f66c) |
+| 5 | Gap closed inside 8 bps; the agent closed the position by itself | [`0x1210759bf81b15cf6b878886b1c9f0fdf60e7670535a82eeb87c21784ce874a5`](https://testnet-explorer.hskchain.net/tx/0x1210759bf81b15cf6b878886b1c9f0fdf60e7670535a82eeb87c21784ce874a5) |
+| 6 | Cycle 2 — swore **187 bps** on a 250 bps gap (fair 0.081 vs pool 0.078974) | [`0x0e30da18decfa7fd12d3eb9bd3e3ed7bcdf9b0fa5bd409a50c83b2f9f317cfa7`](https://testnet-explorer.hskchain.net/tx/0x0e30da18decfa7fd12d3eb9bd3e3ed7bcdf9b0fa5bd409a50c83b2f9f317cfa7) |
+| 7 | Bought **2.00 test USDT** of WHSK, floor 24.75 WHSK | [`0xc18527b20d320db000a49fd55e1bc96e8bba0a7a64a0e981f935bc78aebb8d9d`](https://testnet-explorer.hskchain.net/tx/0xc18527b20d320db000a49fd55e1bc96e8bba0a7a64a0e981f935bc78aebb8d9d) |
+| 8 | Closed again, converged | [`0x750bf71e9361afd0efdade86b98916ec35f17f2263cc620361b38cca9be19bec`](https://testnet-explorer.hskchain.net/tx/0x750bf71e9361afd0efdade86b98916ec35f17f2263cc620361b38cca9be19bec) |
 
-Read back from the session: equity **15.074803** against a 15.000000 start, **2 sworn notes, 2 hits /
-0 misses**, size budget 100%, inventory flat. Every step is a real transaction on chain 133 — open one
-and the receipt chain, the grading and the balance movement are all there.
+Read back from the chain with `eth_call`: equity **15.074803** against a 15.000000 start, `score()` =
+**2 hits / 0 misses**, size budget 100% (`sizeBps` = 10000), `receiptHead`
+`0x762dee9cf291b33148f09867f70168a33044d32d9a31f49ff19ce73ecf39391e`. Every hash above opens a real
+transaction on chain 133.
 
 | Contract | Testnet address |
 |---|---|
@@ -207,9 +212,9 @@ SEED_STALE_BPS=250 SEED_HOLD_MS=28000 node keeper.mjs
 Every decision is appended to `decisions.jsonl`:
 
 ```json
-{"at":"2026-12-01T17:37:26Z","fair":0.082,"pool":0.08036,"gapBps":204,"costBps":70,
- "netBps":134,"direction":"BUY","action":"SENT","sizeUsdt":2,"sworn":134,
- "tx":"0x8047afc64de61c99661f6a54e1fe6c951b9964686ef77eca92e9ef77dda9cc3d"}
+{"at":"2026-12-02T08:32:58Z","fair":0.081,"pool":0.078974,"gapBps":250,"costBps":63,
+ "netBps":187,"direction":"BUY","action":"SENT","sizeUsdt":2,"sworn":187,
+ "tx":"0xc18527b20d320db000a49fd55e1bc96e8bba0a7a64a0e981f935bc78aebb8d9d"}
 ```
 
 ## Repo layout

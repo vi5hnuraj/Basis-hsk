@@ -32,20 +32,36 @@
   },
   "transactions": [
     {
-      "label": "fill, note 7",
-      "hash": "0xb78d1a79f2d2fce7f9bd58065a3bf1c728c4b4d93be64a511d6ef86667715fd4"
+      "label": "Policy pinned on chain (2.00 USDT cap, 25 bps min edge, 120 bps stop, 30 s cooldown)",
+      "hash": "0x861304a4291cb69640b2f559b1b02eabc09ea79f0d97345adf0828174dd4fd91"
     },
     {
-      "label": "fill, note 1",
-      "hash": "0xde8488857da7bcbfbfd3292a5732d7ebe90a45ac8870f49dad8c9710efddc6fe"
+      "label": "Session opened with 15.00 test USDT",
+      "hash": "0x9845a24d0a69e26469792123cbc00bcc08859aa07915bb9f072716d24671db57"
     },
     {
-      "label": "fill, note 2",
-      "hash": "0x8047afc64de61c99661f6a54e1fe6c951b9964686ef77eca92e9ef77dda9cc3d"
+      "label": "Cycle 1 \u2014 swore 186 bps on a 250 bps gap",
+      "hash": "0x623cf599a040381bb6072292603d23a15dcf334f1445dcb90ffdbb83983d1cbb"
     },
     {
-      "label": "position exit (converged)",
-      "hash": "0xdddf34239fb3d34d3c007e88f1cdd27805a9e38ca87106801e476ee44c37f6c1"
+      "label": "Cycle 1 \u2014 fill, 2.00 test USDT of WHSK",
+      "hash": "0x622cbd6b70f03916078145601c86f25449dcaa7f3b9d13aaac75121d1f69f66c"
+    },
+    {
+      "label": "Cycle 1 \u2014 position closed (converged)",
+      "hash": "0x1210759bf81b15cf6b878886b1c9f0fdf60e7670535a82eeb87c21784ce874a5"
+    },
+    {
+      "label": "Cycle 2 \u2014 swore 187 bps on a 250 bps gap",
+      "hash": "0x0e30da18decfa7fd12d3eb9bd3e3ed7bcdf9b0fa5bd409a50c83b2f9f317cfa7"
+    },
+    {
+      "label": "Cycle 2 \u2014 fill, 2.00 test USDT of WHSK",
+      "hash": "0xc18527b20d320db000a49fd55e1bc96e8bba0a7a64a0e981f935bc78aebb8d9d"
+    },
+    {
+      "label": "Cycle 2 \u2014 position closed (converged)",
+      "hash": "0x750bf71e9361afd0efdade86b98916ec35f17f2263cc620361b38cca9be19bec"
     }
   ],
   "results": {
@@ -122,8 +138,8 @@
           "contracts/src/BasisSession.sol"
         ],
         "transactions": [
-          "0xb78d1a79f2d2fce7f9bd58065a3bf1c728c4b4d93be64a511d6ef86667715fd4",
-          "0xde8488857da7bcbfbfd3292a5732d7ebe90a45ac8870f49dad8c9710efddc6fe"
+          "0x622cbd6b70f03916078145601c86f25449dcaa7f3b9d13aaac75121d1f69f66c",
+          "0xc18527b20d320db000a49fd55e1bc96e8bba0a7a64a0e981f935bc78aebb8d9d"
         ],
         "detail": "swear() commits the prediction and execute() settles the fill with no human step; closePosition() exits."
       }

@@ -838,10 +838,14 @@ function downloadEvidence() {
     decisions: S.log,
     receipts: S.receipts,
     settledTestnetTxs: [
-      { note: 7, kind: 'fill', tx: '0xb78d1a79f2d2fce7f9bd58065a3bf1c728c4b4d93be64a511d6ef86667715fd4' },
-      { note: 1, kind: 'fill', tx: '0xde8488857da7bcbfbfd3292a5732d7ebe90a45ac8870f49dad8c9710efddc6fe' },
-      { note: 2, kind: 'fill', tx: '0x8047afc64de61c99661f6a54e1fe6c951b9964686ef77eca92e9ef77dda9cc3d' },
-      { note: 2, kind: 'exit', tx: '0xdddf34239fb3d34d3c007e88f1cdd27805a9e38ca87106801e476ee44c37f6c1' }
+      { note: null, kind: 'policy', label: 'setPolicy', tx: '0x861304a4291cb69640b2f559b1b02eabc09ea79f0d97345adf0828174dd4fd91' },
+      { note: null, kind: 'open', label: 'startSession', tx: '0x9845a24d0a69e26469792123cbc00bcc08859aa07915bb9f072716d24671db57' },
+      { note: 1, kind: 'swear', label: 'swear 186 bps', tx: '0x623cf599a040381bb6072292603d23a15dcf334f1445dcb90ffdbb83983d1cbb' },
+      { note: 1, kind: 'fill', label: 'fill', tx: '0x622cbd6b70f03916078145601c86f25449dcaa7f3b9d13aaac75121d1f69f66c' },
+      { note: 1, kind: 'exit', label: 'converged', tx: '0x1210759bf81b15cf6b878886b1c9f0fdf60e7670535a82eeb87c21784ce874a5' },
+      { note: 2, kind: 'swear', label: 'swear 187 bps', tx: '0x0e30da18decfa7fd12d3eb9bd3e3ed7bcdf9b0fa5bd409a50c83b2f9f317cfa7' },
+      { note: 2, kind: 'fill', label: 'fill', tx: '0xc18527b20d320db000a49fd55e1bc96e8bba0a7a64a0e981f935bc78aebb8d9d' },
+      { note: 2, kind: 'exit', label: 'converged', tx: '0x750bf71e9361afd0efdade86b98916ec35f17f2263cc620361b38cca9be19bec' }
     ].map((r) => ({ ...r, explorer: `https://testnet-explorer.hskchain.net/tx/${r.tx}` })),
     receiptHead: S.receiptHead
   };
