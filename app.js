@@ -413,16 +413,31 @@ function setDecision(kind, title, body, meta) {
 function renderReceipts() {
   const head = $('receiptHead');
   if (head) head.textContent = S.receiptHead;
-  const list = $('receiptList');
+  const head2 = $('chainHead');
+  if (head2) head2.textContent = S.receiptHead.slice(0, 10);
+  const openBtn = $('chainOpen');
+  if (openBtn) openBtn.textContent = S.receipts.length ? `View chain · ${S.receipts.length}` : 'View chain →';
+  const list = $('chainList');
   if (!list) return;
   if (!S.receipts.length) {
     list.innerHTML = '<span class="r-empty">No settled notes yet. Every fill and exit chains a receipt.</span>';
     return;
   }
-  list.innerHTML = S.receipts.map((r, i) => `${i ? '<span class="r-arrow">←</span>' : ''}
-    <button type="button" class="r-chip ${r.kind === 'stop' ? 'stop' : r.missed ? 'miss' : 'hit'}" data-seq="${r.seq}" title="note #${r.noteId} · ${r.kind} · click for the full hash">
-      <b>#${r.seq}</b> ${r.kind === 'stop' ? 'STOP' : r.realisedBps + ' bps'} · ${r.h.slice(0, 10)}
-    </button>`).join('');
+  list.innerHTML = S.receipts.map((r) => {
+    const kind = r.kind === 'stop' ? 'emergency exit' : r.kind === 'exit' ? 'position exit' : 'fill';
+    const label = r.kind === 'stop' ? 'STOP' : `${r.realisedBps} bps`;
+    return `
+      <button type="button" class="c-row ${r.kind === 'stop' ? 'stop' : r.missed ? 'miss' : 'hit'}" data-seq="${r.seq}" aria-expanded="false">
+        <span class="c-top"><b>#${r.seq}</b><span class="c-val">${label}</span><span class="c-hash">${r.h.slice(0, 10)}</span></span>
+        <span class="c-link">↑ ${r.prev.slice(0, 10)}</span>
+        <span class="c-detail" hidden>
+          <span class="c-k">note</span> #${r.noteId} · ${kind}<br>
+          <span class="c-k">outcome</span> ${r.realisedBps} bps · prediction ${r.missed ? 'missed' : 'held'}<br>
+          <span class="c-k">hash</span> <code>${r.h}</code><br>
+          <span class="c-k">previous</span> <code>${r.prev}</code>
+        </span>
+      </button>`;
+  }).join('');
 }
 
 function renderLog() {
@@ -940,12 +955,13 @@ function init() {
   });
 
   const closePop = () => {
-    const pop = $('replyPop');
-    if (!pop) return;
-    pop.hidden = true;
-    pop.style.display = 'none';
+    [$('replyPop'), $('chainPop')].forEach((pop) => {
+      if (!pop) return;
+      pop.hidden = true;
+      pop.style.display = 'none';
+    });
   };
-  const popHead = document.querySelector('.pop-head');
+  const popHead = document.querySelector('#replyPop .pop-head');
   if (popHead) popHead.addEventListener('click', closePop);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closePop(); });
 
@@ -970,19 +986,33 @@ function init() {
   $('evidenceBtn2').addEventListener('click', downloadEvidence);
   $('logFilter').addEventListener('change', renderLog);
 
-  const receiptList = $('receiptList');
-  if (receiptList) {
-    receiptList.addEventListener('click', (e) => {
-      const chip = e.target.closest('.r-chip');
-      if (!chip) return;
-      const r = S.receipts.find((x) => String(x.seq) === chip.dataset.seq);
-      if (!r) return;
-      const kind = r.kind === 'stop' ? 'emergency exit' : r.kind === 'exit' ? 'position exit' : 'fill';
-      setReply(`<b>Receipt #${r.seq}</b> · note #${r.noteId} · ${kind}<br>` +
-        `<span class="muted">hash</span> <code>${r.h}</code><br>` +
-        `<span class="muted">previous</span> <code>${r.prev}</code><br>` +
-        `outcome ${r.realisedBps} bps · prediction ${r.missed ? 'missed' : 'held'}<br>` +
-        `<span class="muted">Edit any field here and the head hash changes — the chain no longer matches.</span>`);
+  const chainPop = $('chainPop');
+  const openChain = () => {
+    if (!chainPop) return;
+    chainPop.hidden = false;
+    chainPop.style.display = 'flex';
+  };
+  const closeChain = () => {
+    if (!chainPop) return;
+    chainPop.hidden = true;
+    chainPop.style.display = 'none';
+  };
+  const chainHeadEl = document.querySelector('#chainPop .pop-head');
+  if (chainHeadEl) chainHeadEl.addEventListener('click', (e) => { if (!e.target.closest('.pop-x')) closeChain(); });
+  const chainOpenBtn = $('chainOpen');
+  if (chainOpenBtn) chainOpenBtn.addEventListener('click', () => { chainPop.hidden ? openChain() : closeChain(); });
+  const chainCloseBtn = $('chainClose');
+  if (chainCloseBtn) chainCloseBtn.addEventListener('click', closeChain);
+  const chainListEl = $('chainList');
+  if (chainListEl) {
+    chainListEl.addEventListener('click', (e) => {
+      const row = e.target.closest('.c-row');
+      if (!row) return;
+      const detail = row.querySelector('.c-detail');
+      if (!detail) return;
+      const open = detail.hidden;
+      detail.hidden = !open;
+      row.setAttribute('aria-expanded', open ? 'true' : 'false');
     });
   }
 

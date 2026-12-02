@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>BASIS — Trade the gap between HashKey Exchange and HSKSwap</title>
 <meta name="description" content="An AI agent that arbitrages the price gap between HashKey Exchange and HSKSwap, with an on-chain profit floor that reverts unprofitable fills." />
-<link rel="stylesheet" href="styles.css?v=29" />
+<link rel="stylesheet" href="styles.css?v=31" />
 </head>
 <body>
 
@@ -294,9 +294,7 @@
         <div class="r-head">
           <span class="g-key">RECEIPT CHAIN · head</span>
           <span class="r-hash" id="receiptHead">0x0000000000000000</span>
-        </div>
-        <div class="r-list" id="receiptList">
-          <span class="r-empty">No settled notes yet. Every fill and exit chains a receipt.</span>
+          <button class="r-open" id="chainOpen" type="button">View chain →</button>
         </div>
         <p class="r-foot">Each hash includes the previous one, so editing an old outcome breaks every hash after it. This page chains a modelled 64-bit hash; the deployed contract chains <code>keccak256(prev, noteId, realised, missed, time)</code>.</p>
       </div>
@@ -403,6 +401,17 @@
 </footer>
 
 
+<div class="pop" id="chainPop" hidden role="dialog" aria-label="Receipt chain">
+  <div class="pop-head">
+    <span>Receipt chain · <span id="chainHead">0x0000000000000000</span></span>
+    <button class="pop-x" id="chainClose" type="button" aria-label="Close receipt chain">&times;</button>
+  </div>
+  <div class="pop-body">
+    <div class="chain-list" id="chainList">
+      <span class="r-empty">No settled notes yet. Every fill and exit chains a receipt.</span>
+    </div>
+  </div>
+</div>
 <div class="pop" id="replyPop" hidden role="status" aria-live="polite">
   <div class="pop-head">
     <span>Agent reply</span>
@@ -410,6 +419,6 @@
   </div>
   <div class="pop-body reply" id="reply">Ask “what’s my pnl?”, “what’s my position?”, or “switch target to WBTC/USDT”. Policy still works: “max 1 USDT per trade”, “stop at 3% drawdown”.</div>
 </div>
-<script src="app.js?v=28"></script>
+<script src="app.js?v=29"></script>
 </body>
 </html>
