@@ -368,7 +368,7 @@ function renderHeroLive() {
   meter.style.background = net > 0 ? (gapBps >= 0 ? 'var(--good)' : 'var(--accent)') : 'var(--bad)';
 
   const badge = document.querySelector('.hero-card .badge');
-  if (badge) badge.textContent = 'LIVE · HASHKEY EXCHANGE';
+  if (badge) badge.textContent = 'LIVE · HASHKEY';
   const fn = document.querySelector('.hero-card .footnote');
   if (fn) fn.textContent = 'Exchange price read live from HashKey Exchange · pool price read on chain 133 (reference pool).';
 }
