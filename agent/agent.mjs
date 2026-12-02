@@ -320,7 +320,9 @@ async function readFairPrice() {
   const res = await fetch(CFG.fairUrl, { headers: { accept: 'application/json' } });
   if (!res.ok) throw new Error(`fair price endpoint ${res.status}`);
   const body = await res.json();
-  const raw = body.price ?? body.last ?? body.data?.price ?? body.data?.last;
+  // HashKey Exchange answers with [{ s, p }], most others with { price }.
+  const raw = body.price ?? body.last ?? body.data?.price ?? body.data?.last ??
+    body[0]?.p ?? body[0]?.price ?? body.data?.[0]?.p ?? body.data?.[0]?.price;
   const fair = Number(raw);
   if (!Number.isFinite(fair) || fair <= 0) throw new Error('fair price endpoint returned no usable price');
   return { fair, fairAt: Date.now() };

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>BASIS — Trade the gap between HashKey Exchange and HSKSwap</title>
 <meta name="description" content="An AI agent that arbitrages the price gap between HashKey Exchange and HSKSwap, with an on-chain profit floor that reverts unprofitable fills." />
-<link rel="stylesheet" href="styles.css?v=4" />
+<link rel="stylesheet" href="styles.css?v=5" />
 </head>
 <body>
 
@@ -126,6 +126,7 @@
         <div class="live-cell live-wide">
           <span class="k">Live on HSKChain Testnet · chain 133</span>
           <span class="v">Session <a href="https://testnet-explorer.hskchain.net/address/0x57a98e39635674edeb37a104fe16ff4a16751515" target="_blank" rel="noreferrer">0x57a9…1515</a> · Vault <a href="https://testnet-explorer.hskchain.net/address/0x7d8e0318564cd9abf907b942f7df5378433a6125" target="_blank" rel="noreferrer">0x7d8e…6125</a> · Pool <a href="https://testnet-explorer.hskchain.net/address/0x0d8692e26f6545bf447c85229a51cd7ba5317e9a" target="_blank" rel="noreferrer">0x0d86…7e9a</a></span>
+          <span class="live-note">Exchange side: HashKey Exchange's own HSK/USDT ticker. DEX side: our reference pool — HSKSwap has no testnet; the mainnet config points at the real WHSK/USDT pool.</span>
         </div>
         <div class="live-cell"><span class="k">Equity</span><span class="v" id="liveEquity">—</span></div>
         <div class="live-cell"><span class="k">Sworn notes</span><span class="v" id="liveNotes">—</span></div>
@@ -386,6 +387,6 @@
   </div>
 </footer>
 
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>

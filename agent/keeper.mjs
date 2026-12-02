@@ -21,7 +21,8 @@ import { privateKeyToAccount } from 'viem/accounts';
 const RPC_URL = process.env.RPC_URL ?? 'https://testnet.hsk.xyz';
 const ROUTER = process.env.ROUTER_ADDRESS;
 const KEY = process.env.PRIVATE_KEY;
-const FAIR_URL = process.env.FAIR_PRICE_URL ?? 'https://api.mexc.com/api/v3/ticker/price?symbol=HSKUSDT';
+const FAIR_URL = process.env.FAIR_PRICE_URL ??
+  'https://api-glb.hashkey.com/quote/v1/ticker/price?symbol=HSKUSDT';
 const EDGE_BPS = Number(process.env.KEEPER_EDGE_BPS ?? 4);
 const INTERVAL_MS = Number(process.env.INTERVAL_MS ?? 8000);
 const MIN_MOVE_BPS = Number(process.env.MIN_MOVE_BPS ?? 2);
@@ -54,7 +55,9 @@ async function fairPrice() {
   const res = await fetch(FAIR_URL, { headers: { accept: 'application/json' } });
   if (!res.ok) throw new Error(`price endpoint ${res.status}`);
   const body = await res.json();
-  const raw = body.price ?? body.last ?? body.data?.price ?? body.data?.last;
+  // HashKey Exchange answers with [{ s, p }], most others with { price }.
+  const raw = body.price ?? body.last ?? body.data?.price ?? body.data?.last ??
+    body[0]?.p ?? body[0]?.price ?? body.data?.[0]?.p ?? body.data?.[0]?.price;
   const fair = Number(raw);
   if (!Number.isFinite(fair) || fair <= 0) throw new Error('price endpoint returned no usable price');
   return fair;

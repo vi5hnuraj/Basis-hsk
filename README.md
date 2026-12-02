@@ -220,22 +220,36 @@ and opens it, so the deployed state is live the moment it finishes.
 
 Explorer: `https://testnet-explorer.hskchain.net/address/<address>`.
 
-### One live cycle, start to finish
+### Two live cycles, start to finish
 
-Run on 2 December 2026 against the deployed session above, with the live MEXC HSK/USDT
-price as the exchange side:
+Run on 2 December 2026 against the deployed session above. The exchange side is
+**HashKey Exchange's own public HSK/USDT ticker** (`https://api-glb.hashkey.com/quote/v1/ticker/price?symbol=HSKUSDT`),
+polled with no key; the DEX side is the reference pool.
 
 | Step | What happened | Transaction |
 | --- | --- | --- |
-| 1 | Keeper left the pool 250 bps under the exchange (a stale venue after a big sell) | `0x70b3d35ee84e81c4eae8c11c085e…` |
-| 2 | Agent swore 186 bps net and bought 2.00 test USDT of WHSK | [`0x622cbd6b70f03916078145601c86f25449dcaa7f3b9d13aaac75121d1f69f66c`](https://testnet-explorer.hskchain.net/tx/0x622cbd6b70f03916078145601c86f25449dcaa7f3b9d13aaac75121d1f69f66c) |
-| 3 | Keeper pulled the venue to the exchange price (the arb being worked) | `0xeeb78038be1d12976fdabbeaf580de74641a4f94…` |
-| 4 | Agent saw the gap converge and called `closePosition()` | [`0x1210759bf81b15cf6b878886b1c9f0fdf60e7670535a82eeb87c21784ce874a5`](https://testnet-explorer.hskchain.net/tx/0x1210759bf81b15cf6b878886b1c9f0fdf60e7670535a82eeb87c21784ce874a5) |
+| 1 | Keeper left the pool 250 bps under HashKey's price (a stale venue after a big sell) | `0xd0dc66295f2e6d3dd06c…` |
+| 2 | Agent swore 187 bps net and bought 2.00 test USDT of WHSK | [`0xc18527b20d320db000a49fd55e1bc96e8bba0a7a64a0e981f935bc78aebb8d9d`](https://testnet-explorer.hskchain.net/tx/0xc18527b20d320db000a49fd55e1bc96e8bba0a7a64a0e981f935bc78aebb8d9d) |
+| 3 | Keeper pulled the venue to HashKey's price (the arb being worked) | `0xa2714b70ec8a39eed3aa78f2e557782134573c8…` |
+| 4 | Agent saw the gap converge and called `closePosition()` | [`0x750bf71e9361afd0efdade86b98916ec35f17f2263cc620361b38cca9be19bec`](https://testnet-explorer.hskchain.net/tx/0x750bf71e9361afd0efdade86b98916ec35f17f2263cc620361b38cca9be19bec) |
 
-Result, read back from the session: equity **15.037653 test USDT** against a 15.000000 start
-(**+0.037653, +25 bps on capital**), 1 sworn note, **graded 223 bps realised against 186 sworn —
-a hit**, size budget restored to 100%, inventory flat, `receiptHead`
-`0xc3f113400410ad8b684d0a0c7be098591bba37376327aa5301f378b6a6c108f6`.
+Result, read back from the session: equity **15.074803 test USDT** against a 15.000000 start
+(**+0.074803 across two cycles, +50 bps on capital**), 2 sworn notes, **2 hits / 0 misses**
+(187 sworn → 223 realised on the HashKey-feed cycle), size budget 100%, inventory flat,
+`receiptHead` `0x762dee9cf291b33148f09867f70168a33044d32d9a31f49ff19ce73ecf39391e`.
+The first cycle ran on the same contracts with a MEXC feed and netted +0.037653.
+
+### What is real on testnet, and what is a stand-in
+
+| Leg | Testnet (what judges see) | Mainnet (what the config points at) |
+| --- | --- | --- |
+| Exchange price | **real** — HashKey Exchange public ticker, no key, polled live | same feed |
+| DEX venue | **stand-in** — our reference pool `0x0d86…7e9a`, because HSKSwap has no testnet deployment | **real** — HSKSwap WHSK/USDT pool `0x4ff515761864e7838B0AdB8b5b2B8B7A068905dC` (fee 3000) |
+| Contracts | **real** — BasisSession and BasisVault, our code, on chain 133 | the same contracts, deployed with `Deploy.s.sol` |
+| Trades, receipts, grading, balances | **real** — transactions on chain 133, readable on the explorer | same |
+
+So the headline holds on mainnet (HashKey Exchange vs HSKSwap); on testnet the exchange leg is
+HashKey and the DEX leg is a pool we deployed, which the site labels as a reference pool.
 
 Running it yourself — keeper first, then the agent:
 
@@ -250,7 +264,7 @@ CHAIN_ID=133 RPC_URL=https://testnet.hsk.xyz \
 SESSION_ADDRESS=0x57a98e39635674edeb37a104fe16ff4a16751515 \
 RISK_TOKEN=0x31a9d9d2837b2bb31624712c76b4d2ae263e3d81 \
 PAIR_ADDRESS=0x0d8692e26f6545bf447c85229a51cd7ba5317e9a \
-FAIR_PRICE_URL=https://api.mexc.com/api/v3/ticker/price?symbol=HSKUSDT \
+FAIR_PRICE_URL=https://api-glb.hashkey.com/quote/v1/ticker/price?symbol=HSKUSDT \
   node agent.mjs --live
 ```
 
@@ -286,11 +300,11 @@ point it at the session with `setRoles(owner, operator, feeRecipient, session)`,
 Real and verified here: contract logic and **38 unit tests**, the agent decision loop (simulation and
 live), **a live deployment on HSKChain Testnet (chain 133) with a completed, graded trade cycle** (see
 above: +0.037653 test USDT, sworn 186 bps against 223 bps realised), a real exchange feed on the fair
-side (MEXC HSK/USDT), and a site that reads that session's equity, notes and size budget straight from
+side (HashKey Exchange's own HSK/USDT ticker), and a site that reads that session's equity, notes and size budget straight from
 the testnet RPC. The HSKSwap router, factory, pool and token addresses in `config/addresses.json` are
 verified on chain 177, not copied from a doc — the testnet venue is ours because HSKSwap has none.
 
-Not done yet: no live fair-price feed from **HashKey Exchange itself** (the fair side comes from MEXC),
+Not done yet: no signed HashKey Exchange order access (the fair side is HashKey's public ticker; orders are not placed on the exchange leg),
 no mainnet deployment (mainnet needs real HSK for gas; the fork run in `docs/` shows the full cycle
 there), and the browser dashboard's prices are modelled and labelled as such — the on-chain readout
 beside it is real.
