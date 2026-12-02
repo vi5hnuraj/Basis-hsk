@@ -413,10 +413,10 @@ function setDecision(kind, title, body, meta) {
 function renderReceipts() {
   const head = $('receiptHead');
   if (head) head.textContent = S.receiptHead;
-  const head2 = $('chainHead');
-  if (head2) head2.textContent = S.receiptHead.slice(0, 10);
+  const count = $('chainCount');
+  if (count) count.textContent = `${S.receipts.length} modelled receipt${S.receipts.length === 1 ? '' : 's'}`;
   const openBtn = $('chainOpen');
-  if (openBtn) openBtn.textContent = S.receipts.length ? `View chain · ${S.receipts.length}` : 'View chain →';
+  if (openBtn) openBtn.textContent = 'View proof · chain 133';
   const list = $('chainList');
   if (!list) return;
   if (!S.receipts.length) {
