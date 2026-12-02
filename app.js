@@ -218,7 +218,8 @@ function chainReceipt(noteId, realisedBps, missed, kind) {
   const prev = S.receiptHead;
   const h = demoHash(prev + ':' + noteId + ':' + realisedBps + ':' + missed + ':' + kind);
   S.receiptHead = h;
-  S.receipts.unshift({ noteId, realisedBps, missed, kind, h, prev });
+  const seq = (S.receipts[0] ? S.receipts[0].seq : 0) + 1;
+  S.receipts.unshift({ seq, noteId, realisedBps, missed, kind, h, prev });
   if (S.receipts.length > 9) S.receipts.pop();
   renderReceipts();
   return h;
@@ -267,7 +268,7 @@ function managePosition(now) {
     setDecision('reverted', 'Stopped by a stranger, not by the agent',
       `The pool fell ${Math.abs(movedBps).toFixed(0)} bps under the entry, past the ${STOP_MOVE_BPS} bps stop. ` +
       `The agent was not asked and did not have to be awake: 0x0000…BEEF called emergencyExit(), the contract sold the whole inventory ` +
-      `(${realised} bps realised) and halted the session. Receipt chained. Resume, or crash it again, to keep trading.`,
+      `(${realised} bps realised) and halted the session. Receipt chained. Press Resume to keep trading.`,
       'permissionless · paid only gas');
   } else {
     setDecision('filled', reason === 'converged' ? 'Closed as the gap converged' : 'Closed on the hold limit',
@@ -419,8 +420,8 @@ function renderReceipts() {
     return;
   }
   list.innerHTML = S.receipts.map((r, i) => `${i ? '<span class="r-arrow">←</span>' : ''}
-    <span class="r-chip ${r.kind === 'stop' ? 'stop' : r.missed ? 'miss' : 'hit'}" title="previous ${r.prev}">
-      <b>#${r.noteId}</b> ${r.kind === 'stop' ? 'STOP' : r.realisedBps + ' bps'} · ${r.h.slice(0, 10)}
+    <span class="r-chip ${r.kind === 'stop' ? 'stop' : r.missed ? 'miss' : 'hit'}" title="note #${r.noteId} · ${r.kind} · previous ${r.prev}">
+      <b>#${r.seq}</b> ${r.kind === 'stop' ? 'STOP' : r.realisedBps + ' bps'} · ${r.h.slice(0, 10)}
     </span>`).join('');
 }
 
@@ -911,6 +912,10 @@ function init() {
   });
 
   const crash = () => {
+    if (S.halted) {
+      setReply('<span class="warn">Session is halted.</span> Press Resume first — a halted session will not open a position, not even a simulated crash.');
+      return;
+    }
     if (!S.pos) {
       // No position open: open one first, so the stop has something to protect.
       const m = metrics();
