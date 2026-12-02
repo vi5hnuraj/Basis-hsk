@@ -251,6 +251,13 @@ The first cycle ran on the same contracts with a MEXC feed and netted +0.037653.
 So the headline holds on mainnet (HashKey Exchange vs HSKSwap); on testnet the exchange leg is
 HashKey and the DEX leg is a pool we deployed, which the site labels as a reference pool.
 
+### The sandbox replays the same run every reload
+
+The modelled market on the page draws from a seeded generator (seed `177` by default), so
+every reload replays the same prices, fills and PnL — a retake matches the take before it.
+Use `?seed=<n>` for a different run. `window.__basis` exposes `seed` and `ticks()` if you
+want to check that two takes really are the same run.
+
 ### Serving the page (so the hero can read the real price)
 
 `python3 -m http.server` serves the site fine — the hero then runs on its modelled feed and

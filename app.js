@@ -8,6 +8,24 @@ const CAPITAL = 20;           // session notional in USDT
 const TICK_MS = 800;
 const MAX_ROWS = 40;
 
+/* Deterministic sandbox. The modelled market draws from a seeded generator, so
+   every reload replays the same demo: same prices, same fills, same PnL — which
+   makes a retake identical to the take before it. `?seed=N` picks another run;
+   without it the demo is always run 177. */
+const DEMO_SEED = (() => {
+  const s = Number(new URLSearchParams(location.search).get('seed'));
+  return Number.isFinite(s) && s > 0 ? s : 177;
+})();
+const rnd = (() => {
+  let a = DEMO_SEED | 0;
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+})();
+
 /* Three HSKSwap pools verified on chain 177 (factory.getPool + slot0):
    WHSK/USDT 0x4ff5…05dc, WETH/USDT 0xb92b…4c16, WBTC/USDT 0xd9ea…449a.
    The demo models both prices locally; the agent reads the same pools live. */
@@ -54,11 +72,11 @@ function stepMarket() {
   const p = PAIRS[S.pair];
   // Exchange: mean-reverting random walk around this pair's anchor.
   const pull = (p.anchor - S.exchange) * 0.04;
-  S.exchange = S.exchange + pull + S.exchange * (Math.random() - 0.5) * p.vol;
+  S.exchange = S.exchange + pull + S.exchange * (rnd() - 0.5) * p.vol;
 
   // Pool: drifts on its own inventory, anchored weakly to the exchange.
   S.pool += (S.exchange - S.pool) * 0.004 + (p.anchor - S.pool) * 0.003;
-  S.pool = S.pool * (1 + (Math.random() - 0.5) * p.vol * 0.83);
+  S.pool = S.pool * (1 + (rnd() - 0.5) * p.vol * 0.83);
 }
 
 function effectiveSize() {
@@ -115,7 +133,7 @@ function attempt(now) {
 
   // Contract side: the profit floor uses realised slippage, not the estimate.
   // Centred on the estimate, so the forecast is calibrated rather than biased.
-  const realisedSlip = Math.max(0, 6 + (Math.random() - 0.5) * 30);
+  const realisedSlip = Math.max(0, 6 + (rnd() - 0.5) * 30);
   const actualCostBps = S.poolFeeBps + S.exFeeBps + m.gasBps + realisedSlip;
   const netBps = m.gross - actualCostBps;
 
@@ -741,7 +759,10 @@ function downloadEvidence() {
 
 /* ---------- loop ---------- */
 
+let demoTicks = 0;
+
 function tick() {
+  demoTicks++;
   stepMarket();
   managePosition(Date.now());
 
@@ -798,6 +819,8 @@ function init() {
   setDecision('idle', 'Waiting for a gap',
     'The agent is watching both venues. Nothing fires until the gap covers the cost of trading it, plus the minimum you set.');
   setInterval(tick, TICK_MS);
+  // Read-only handle so a retake can be checked against a fixed tick count.
+  window.__basis = { seed: DEMO_SEED, ticks: () => demoTicks };
   refreshLive();
   setInterval(refreshLive, 20000);
   heroLive();
