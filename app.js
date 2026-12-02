@@ -142,7 +142,7 @@ function attempt(now) {
     const predicted = Math.round(m.gross - m.estCostBps);
     const realised = Math.round(netBps);
     const missed = grade(predicted, realised);
-    logRow(now, m, actualCostBps, netBps, 'REVERTED', netBps, predicted, realised);
+    logRow(now, m, actualCostBps, netBps, 'REVERTED', m.gross, predicted, realised);
     setDecision('reverted', 'Trade reverted on the profit floor',
       `Gap was ${m.gross.toFixed(0)} bps, but realised cost came in at ${actualCostBps.toFixed(0)} bps. ` +
       `amountOutMin was set from expected cost, so the swap reverted instead of filling at a loss. Nothing was spent except gas.` +
@@ -158,7 +158,7 @@ function attempt(now) {
   const predicted = Math.round(m.gross - m.estCostBps);
   const realised = Math.round(netBps);
   const missed = grade(predicted, realised);
-  logRow(now, m, actualCostBps, netBps, 'FILLED', netBps, predicted, realised);
+  logRow(now, m, actualCostBps, netBps, 'FILLED', m.gross, predicted, realised);
   S.pos = { at: now, size: m.size, entryGap: Math.abs(m.gapBps), entryPool: S.pool, predicted, pair: S.pair };
   chainReceipt(S.fills, predicted, false, 'fill');
   setDecision('filled', 'Filled inside the gap',
@@ -171,6 +171,7 @@ function attempt(now) {
   const ddPct = ((S.peak - S.pnl) / CAPITAL) * 100;
   if (ddPct >= S.policy.drawdownStopPct) {
     S.halted = true;
+    S.haltBy = 'drawdown';
     S.running = false;
     setReply(`<span class="warn">Drawdown limit hit.</span> The session stopped itself at ${ddPct.toFixed(1)}% of capital. Raise the limit or resume to keep trading.`);
   }
@@ -261,6 +262,7 @@ function managePosition(now) {
 
   if (reason === 'stop') {
     S.halted = true;
+    S.haltBy = 'stop';
     S.running = false;
     setDecision('reverted', 'Stopped by a stranger, not by the agent',
       `The pool fell ${Math.abs(movedBps).toFixed(0)} bps under the entry, past the ${STOP_MOVE_BPS} bps stop. ` +
@@ -432,7 +434,7 @@ function renderLog() {
   }
   body.innerHTML = rows.map((r) => `
     <tr>
-      <td>${r.t.slice(11, 19)}</td>
+      <td>${new Date(r.t).toLocaleTimeString([], { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' })}</td>
       <td>${r.route}</td>
       <td>${r.sizeUsdt.toFixed(2)}</td>
       <td class="${r.gapBps >= 0 ? 'pos' : 'neg'}">${signed(r.gapBps)} bps</td>
@@ -463,7 +465,9 @@ function renderSession() {
   const note = $('runNote');
   if (note) {
     note.textContent = S.halted
-      ? 'Halted by the drawdown rule — press Resume to trade again.'
+      ? (S.haltBy === 'stop'
+        ? 'Halted by the pool stop — emergencyExit closed the position. Press Resume to trade again.'
+        : 'Halted by the drawdown rule — press Resume to trade again.')
       : S.running
         ? 'Running — watching both venues, sending trades.'
         : 'Paused — the agent is not sending trades. Limits are unchanged.';
@@ -769,7 +773,7 @@ function applyCommand(raw) {
     S.running = false;
     setReply(`<span class="warn">Paused.</span> The agent stops sending trades. Existing limits are unchanged — say “resume” to continue.`);
   } else if (resume) {
-    S.running = true; S.halted = false;
+    S.running = true; S.halted = false; S.haltBy = null;
     setReply(`<span class="ok">Running.</span> Watching both venues again at ${S.policy.minEdgeBps} bps minimum net edge.`);
   }
   if (!done.length && !pause && !resume) {
@@ -889,7 +893,7 @@ function init() {
 
   $('pauseBtn').addEventListener('click', () => {
     S.running = !S.running;
-    if (S.running) S.halted = false;
+    if (S.running) { S.halted = false; S.haltBy = null; }
     renderSession();
     setReply(S.running
       ? '<span class="ok">Running.</span> Watching both venues again.'
