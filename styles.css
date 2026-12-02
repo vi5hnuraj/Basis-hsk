@@ -285,3 +285,6 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;border-radiu
   .t-item:nth-child(4),.t-sep:nth-child(3),.t-item:nth-child(6),.t-sep:nth-child(5){display:none}
   .big-num{font-size:42px}
 }
+.run-note{margin:14px 0 10px;line-height:1.5}
+.run-note.paused{color:var(--warn)}
+.run-note.warn{color:var(--bad)}

@@ -434,6 +434,15 @@ function renderSession() {
   dot.className = 'dot ' + (state === 'running' ? '' : state);
   txt.textContent = state;
   $('pauseBtn').textContent = S.running ? 'Pause' : 'Resume';
+  const note = $('runNote');
+  if (note) {
+    note.textContent = S.halted
+      ? 'Halted by the drawdown rule — press Resume to trade again.'
+      : S.running
+        ? 'Running — watching both venues, sending trades.'
+        : 'Paused — the agent is not sending trades. Limits are unchanged.';
+    note.className = 'small muted run-note' + (S.halted ? ' warn' : S.running ? '' : ' paused');
+  }
 
   // equity curve
   const h = S.history;
