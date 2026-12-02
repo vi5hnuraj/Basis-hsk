@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>BASIS — Trade the gap between HashKey Exchange and HSKSwap</title>
 <meta name="description" content="An AI agent that arbitrages the price gap between HashKey Exchange and HSKSwap, with an on-chain profit floor that reverts unprofitable fills." />
-<link rel="stylesheet" href="styles.css?v=8" />
+<link rel="stylesheet" href="styles.css?v=9" />
 </head>
 <body>
 
@@ -140,7 +140,7 @@
           <div class="card">
             <div class="card-head">
               <span>Market</span>
-              <span class="badge" id="feedBadge">LOCAL SIMULATION</span>
+              <span class="badge" id="feedBadge">SANDBOX · same rules, model prices</span>
             </div>
             <div class="quote-row">
               <div class="quote">
@@ -160,6 +160,7 @@
               <div class="spread-cell"><span class="k">Net edge</span><span class="v" id="qNet">—</span></div>
               <div class="spread-cell"><span class="k">Route</span><span class="v" id="qRoute">—</span></div>
             </div>
+            <p class="small muted card-note">Same decision logic, modelled prices, nothing signed here — the deployed session is the strip above.</p>
           </div>
 
           <div class="card card-decision">
@@ -387,6 +388,6 @@
   </div>
 </footer>
 
-<script src="app.js?v=8"></script>
+<script src="app.js?v=9"></script>
 </body>
 </html>

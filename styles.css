@@ -125,6 +125,7 @@ h2{font-size:clamp(25px,2.7vw,34px);line-height:1.14;letter-spacing:-.03em;font-
 .agent-grid{display:grid;grid-template-columns:1.55fr .85fr;gap:22px;align-items:start}
 .col{display:flex;flex-direction:column;gap:22px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.card-note{margin:12px 0 0;line-height:1.5}
 .quote-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .quote{background:#0b0b0e;border:1px solid var(--line-soft);border-radius:10px;padding:14px 15px;display:flex;flex-direction:column;gap:4px}
 .q-label{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--dimmer)}
