@@ -288,3 +288,4 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;border-radiu
 .run-note{margin:14px 0 10px;line-height:1.5}
 .run-note.paused{color:var(--warn)}
 .run-note.warn{color:var(--bad)}
+.preset-note{margin:18px 0 8px;line-height:1.5}
