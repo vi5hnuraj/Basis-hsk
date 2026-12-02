@@ -92,7 +92,7 @@ Nothing on the page pretends a modelled number is on chain: the sandbox card is 
 | 5 | Crash: pool −250 bps → `STOPPED` row, badge `HALTED`, `Resume` | 25s |
 | 6 | Log filter, then Evidence JSON + footer contract links | 25s |
 
-Run locally: `cd basis/.deploy-clean && python3 serve.py 4190` → http://127.0.0.1:4190
+Run locally: `python3 serve.py 4190` from the repo root → http://127.0.0.1:4190
 
 ## 6. Originality
 

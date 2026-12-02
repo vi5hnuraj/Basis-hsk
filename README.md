@@ -73,7 +73,7 @@ If the gap does not cover the cost, nothing is sent. If the pool moves while the
 ## Repo layout
 
 ```
-basis/
+repo root
 ├── index.html · styles.css · app.js     the demo site (no build step)
 ├── contracts/                           Foundry project, solc 0.8.30
 │   ├── src/BasisSession.sol             bounded session + profit floor
@@ -105,7 +105,6 @@ is not trustless.
 ## Run the site
 
 ```bash
-cd basis
 python3 -m http.server 4188 --bind 127.0.0.1
 # open http://127.0.0.1:4188/
 ```
@@ -115,7 +114,7 @@ The site runs the same decision logic in the browser with a locally modelled pri
 ## Run the agent
 
 ```bash
-cd basis/agent
+cd agent
 npm install
 
 node agent.mjs --sim 10        # local simulation, no keys
@@ -137,7 +136,7 @@ mainnet), reads the pool reserves through `getReserves()`, and — with `PRIVATE
 ## Contracts
 
 ```bash
-cd basis/contracts
+cd contracts
 forge test          # 38 passing
 forge build
 ```
@@ -212,7 +211,7 @@ The profit floor is `minOutRaw`, checked twice: the router reverts if the pool c
 ### Deploy
 
 ```bash
-cd basis/contracts
+cd contracts
 export PRIVATE_KEY=…            # owner/deployer, never committed
 export QUOTE_TOKEN=0xf1b50ed67a9e2cc94ad3c477779e2d4cbfff9029   # USDT
 export RISK_TOKEN=0xB210D2120d57b758EE163cFfb43e73728c471Cf1    # WHSK
@@ -306,7 +305,6 @@ says so. To show the **real** HashKey price in the hero, use the small included 
 proxies the one public ticker the browser cannot read directly (no CORS):
 
 ```bash
-cd basis/.deploy-clean
 python3 serve.py 4190      # page + /api/price (HashKey Exchange HSK/USDT)
 ```
 
