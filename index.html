@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>BASIS — Trade the gap between HashKey Exchange and HSKSwap</title>
 <meta name="description" content="An AI agent that arbitrages the price gap between HashKey Exchange and HSKSwap, with an on-chain profit floor that reverts unprofitable fills." />
-<link rel="stylesheet" href="styles.css?v=34" />
+<link rel="stylesheet" href="styles.css?v=35" />
 </head>
 <body>
 
@@ -327,7 +327,7 @@
       </div>
       <div class="vault-grid">
         <div class="card">
-          <div class="card-head"><span>Vault terms</span><span class="badge">CHAIN 177</span></div>
+          <div class="card-head"><span>Vault terms</span><span class="badge">CHAIN 133 · TESTNET</span></div>
           <div class="terms">
             <div class="term"><span class="k">Performance fee</span><span class="v">20%</span><p>Only on a new high-water mark. No fee on losses being recovered.</p></div>
             <div class="term"><span class="k">Exit fee</span><span class="v">0.5%</span><p>Charged once, on the way out. Deposits are free.</p></div>
@@ -380,7 +380,7 @@
         </article>
       </div>
       <div class="prior">
-        <p class="muted small">Deterministic on-chain session guardrails, pre-trade prediction accountability, and high-water-mark vault accounting — implemented in BASIS's own contracts and verified against the live <code>WHSK/USDT</code> pool state on HSK Chain Mainnet (Chain ID 177). The deployed mainnet addresses appear in the footer once the deploy transaction confirms. Arbitrage needs two prices for one asset, owned by the same operator, settled without a bridge; HashKey supplies both, and BASIS prices the gap between them.</p>
+        <p class="muted small">Deterministic on-chain session guardrails, pre-trade prediction accountability, and high-water-mark vault accounting — implemented in BASIS's own contracts and deployed to HSK Chain Testnet (Chain ID 133) and exercised against a live <code>WHSK/USDT</code> reference pool. The addresses appear in the footer; mainnet 177 deployment follows the demo-day selection. Arbitrage needs two prices for one asset, owned by the same operator, settled without a bridge; HashKey supplies both, and BASIS prices the gap between them.</p>
       </div>
     </div>
   </section>
