@@ -39,7 +39,7 @@ every prediction is committed on chain before the swap exists.
 | AI agent trading on a DEX | `agent/agent.mjs`, `contracts/src/BasisSession.sol` |
 | Monitor markets | HashKey Exchange public ticker `https://api-glb.hashkey.com/quote/v1/ticker/price?symbol=HSKUSDT` read in `agent/agent.mjs`, proxied for the browser by `serve.py` |
 | Analyse on-chain data | pool `slot0` / reserves read from chain 133 each tick (`agent/agent.mjs`) |
-| Identify signals, spots arbitrage/spread in real time | basis in bps netted against fees, gas and slippage; 110–450 bps gaps recorded on testnet |
+| Identify signals, spots arbitrage/spread in real time | basis in bps netted against fees, gas and slippage; 110–204 bps gaps recorded on testnet |
 | Execute orders autonomously | `swear()` then `execute()` signed by the agent wallet; exit via `closePosition()` |
 | Strict risk controls | `BasisSession`: `maxTradeQuoteRaw`, `minEdgeBps`, `maxBasisBps`, `cooldownSec`, `maxDrawdownBps`, `dailyLossLimitBps`, `fairMaxAgeSec`, `maxFairDeviationBps`, `validUntil` |
 | Stop-loss | 120 bps per-trade stop plus permissionless `emergencyExit()` — callable by any address, not just the agent |

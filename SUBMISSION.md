@@ -31,7 +31,7 @@ without the agent being online or honest.
 | Analyse on-chain data | done | pool `slot0` / reserves read from chain 133 every tick |
 | Identify signals | done | basis in bps, net of pool fee, exchange fee, gas and slippage buffer |
 | Execute orders autonomously | done | `swear()` then `execute()` signed by the agent wallet |
-| Spot arbitrage / spread opportunities in real time | done | 110–450 bps gaps observed and traded in the two recorded cycles |
+| Spot arbitrage / spread opportunities in real time | done | 110–204 bps gaps observed and traded in the two recorded cycles |
 | Sustained profitability with strict risk controls | done | on-chain size cap, min edge, basis band, cooldown, drawdown, daily loss, expiry, oracle staleness |
 | Stop-loss rules | done | 120 bps per-trade stop; permissionless `emergencyExit()` |
 | Conversational interface | done | chat panel with typed commands and question chips |
