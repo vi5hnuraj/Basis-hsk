@@ -251,6 +251,20 @@ The first cycle ran on the same contracts with a MEXC feed and netted +0.037653.
 So the headline holds on mainnet (HashKey Exchange vs HSKSwap); on testnet the exchange leg is
 HashKey and the DEX leg is a pool we deployed, which the site labels as a reference pool.
 
+### Serving the page (so the hero can read the real price)
+
+`python3 -m http.server` serves the site fine — the hero then runs on its modelled feed and
+says so. To show the **real** HashKey price in the hero, use the small included server, which
+proxies the one public ticker the browser cannot read directly (no CORS):
+
+```bash
+cd basis/.deploy-clean
+python3 serve.py 4190      # page + /api/price (HashKey Exchange HSK/USDT)
+```
+
+With that running, the hero card and the top ticker read HashKey's live price next to the
+pool's on-chain `slot0` from chain 133 and label themselves `LIVE · HASHKEY EXCHANGE`.
+
 Running it yourself — keeper first, then the agent:
 
 ```bash

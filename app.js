@@ -295,6 +295,82 @@ function renderMarket() {
   meter.style.width = width + '%';
   meter.style.left = m.gapBps >= 0 ? '50%' : (50 - width) + '%';
   meter.style.background = net > 0 ? (m.gapBps >= 0 ? 'var(--good)' : 'var(--accent)') : 'var(--bad)';
+
+  // When the real feed is available it owns the hero and the ticker.
+  if (typeof HERO !== 'undefined' && HERO.live) renderHeroLive();
+}
+
+/* ---------- hero: real HashKey price + real pool price ---------- */
+
+const HERO = { live: false, fair: null, pool: null, at: null };
+const POOL_ADDR = '0x0d8692e26f6545bf447c85229a51cd7ba5317e9a';
+
+/// The pool's slot0, decoded the way the agent does it: token0 = risk (18d),
+/// token1 = quote (6d), so the human price is the raw ratio × 1e12.
+async function heroPoolPrice() {
+  const res = await fetch(CHAIN.rpc, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'eth_call', params: [{ to: POOL_ADDR, data: '0x3850c7bd' }, 'latest'] })
+  });
+  const body = await res.json();
+  if (!body.result || body.result === '0x') throw new Error('no slot0');
+  const sqrtPriceX96 = BigInt('0x' + body.result.slice(2, 66));
+  const Q96 = 2n ** 96n;
+  const raw = Number((sqrtPriceX96 * sqrtPriceX96 * 10n ** 18n) / (Q96 * Q96)) / 1e18;
+  return raw * 1e12;
+}
+
+async function heroLive() {
+  try {
+    const [priceRes, pool] = await Promise.all([fetch('/api/price'), heroPoolPrice()]);
+    const p = await priceRes.json();
+    if (!p.price) throw new Error('proxy returned no price');
+    HERO.fair = Number(p.price);
+    HERO.pool = pool;
+    HERO.at = Date.now();
+    HERO.live = true;
+    renderHeroLive();
+  } catch (err) {
+    HERO.live = false; // the modelled feed stays, and its label says so
+  }
+}
+
+function renderHeroLive() {
+  const fair = HERO.fair;
+  const pool = HERO.pool;
+  const gapBps = ((fair - pool) / pool) * 10000;
+  const cost = metrics().estCostBps;
+  const net = Math.abs(gapBps) - cost;
+  const cls = net > 0 ? 'pos' : 'neg';
+  const route = gapBps >= 0 ? 'Pool → Exchange' : 'Exchange → Pool';
+
+  const hg = $('heroGap');
+  hg.textContent = signed(gapBps);
+  hg.className = 'big-num ' + (gapBps >= 0 ? 'pos' : 'neg');
+  $('heroRoute').textContent = route + ' · edge after costs ' + signed(net) + ' bps';
+  $('heroEx').textContent = '$' + fmtPrice(fair);
+  $('heroPool').textContent = '$' + fmtPrice(pool);
+  $('heroCost').textContent = cost.toFixed(0) + ' bps';
+  $('heroNet').textContent = signed(net) + ' bps';
+  $('heroNet').className = 'v ' + cls;
+
+  $('tkEx').textContent = '$' + fmtPrice(fair);
+  $('tkPool').textContent = '$' + fmtPrice(pool);
+  $('tkGap').textContent = signed(gapBps) + ' bps';
+  $('tkNet').textContent = signed(net) + ' bps';
+  $('tkNet').className = 't-val ' + cls;
+
+  const width = Math.min(50, (Math.abs(gapBps) / 300) * 50);
+  const meter = $('heroMeter');
+  meter.style.width = width + '%';
+  meter.style.left = gapBps >= 0 ? '50%' : (50 - width) + '%';
+  meter.style.background = net > 0 ? (gapBps >= 0 ? 'var(--good)' : 'var(--accent)') : 'var(--bad)';
+
+  const badge = document.querySelector('.hero-card .badge');
+  if (badge) badge.textContent = 'LIVE · HASHKEY EXCHANGE';
+  const fn = document.querySelector('.hero-card .footnote');
+  if (fn) fn.textContent = 'Exchange price read live from HashKey Exchange · pool price read on chain 133 (reference pool).';
 }
 
 function setDecision(kind, title, body, meta) {
@@ -715,6 +791,8 @@ function init() {
   setInterval(tick, TICK_MS);
   refreshLive();
   setInterval(refreshLive, 20000);
+  heroLive();
+  setInterval(heroLive, 15000);
 
   $('pauseBtn').addEventListener('click', () => {
     S.running = !S.running;
