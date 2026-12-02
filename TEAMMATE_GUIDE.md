@@ -109,7 +109,7 @@ fees, epochs and the shortfall index.
 (0.07966) and refuses to trade because the real gap (~10 bps) is smaller than the real cost
 (~70 bps). That refusal is the product working.
 
-> **Git:** the submission repo is **github.com/vi5hnuraj/Basis-hsk**, nine commits, no vendored code.
+> **Git:** the submission repo is **github.com/vi5hnuraj/Basis-hsk**, no vendored code.
 > A clean worktree of its `main` is what gets deployed.
 
 ---
