@@ -624,6 +624,22 @@ function statusReport() {
     '</span>' + liveReport();
 }
 
+/* One chat turn: run the sentence, then quote it above the answer, so asking
+   the same question twice still visibly produces a new answer instead of
+   looking like nothing happened. */
+function send(raw) {
+  const text = String(raw ?? '').trim();
+  if (!text) return;
+  const reply = $('reply');
+  const before = reply ? reply.innerHTML : '';
+  applyCommand(text);
+  if (!reply) return;
+  const after = reply.innerHTML;
+  if (after === before && /Ask “/.test(after)) return; // not understood: keep the hint
+  const safe = text.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  reply.innerHTML = '<span class="q-echo">› ' + safe + '</span>' + after;
+}
+
 function applyCommand(raw) {
   const text = raw.toLowerCase().replace(/\s+/g, ' ').trim();
   if (!text) return;
@@ -864,7 +880,15 @@ function init() {
       const q = b.dataset.ask;
       const input = $('commandInput');
       if (input) input.value = q;
-      applyCommand(q);
+      send(q);
+      // A chip sends on click, so leave the box empty and bring the answer
+      // into view — the reply sits below the fold on a laptop screen.
+      if (input) input.value = '';
+      const reply = $('reply');
+      if (reply) reply.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      reply?.classList.remove('reply-flash');
+      void reply?.offsetWidth;
+      reply?.classList.add('reply-flash');
     });
   });
 
@@ -877,7 +901,7 @@ function init() {
   $('commandForm').addEventListener('submit', (e) => {
     e.preventDefault();
     const input = $('commandInput');
-    applyCommand(input.value);
+    send(input.value);
     input.value = '';
   });
 

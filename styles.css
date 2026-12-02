@@ -289,3 +289,6 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;border-radiu
 .run-note.paused{color:var(--warn)}
 .run-note.warn{color:var(--bad)}
 .preset-note{margin:18px 0 8px;line-height:1.5}
+.reply-flash{animation:replyFlash .9s ease-out 1}
+@keyframes replyFlash{0%{background:rgba(198,255,61,.10)}100%{background:transparent}}
+.q-echo{display:block;margin-bottom:8px;font-family:var(--mono);font-size:12px;letter-spacing:.02em;color:var(--dim)}
