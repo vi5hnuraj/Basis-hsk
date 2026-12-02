@@ -251,6 +251,14 @@ function managePosition(now) {
   chainReceipt(S.fills, realised, missed, reason === 'stop' ? 'stop' : 'exit');
   logRow(now, m, costBps, realised, status, Math.abs(gap), p.predicted, realised);
 
+  if (S.pendingPair) {
+    const queued = S.pendingPair;
+    S.pendingPair = null;
+    setPair(queued);
+    setReply(`<span class="ok">Switched to ${queued}.</span> The ${PAIRS[p.pair] ? PAIRS[p.pair].base : p.pair} position closed first, ` +
+      `so the new market starts from a flat book — same session, same receipts, same limits.`);
+  }
+
   if (reason === 'stop') {
     S.halted = true;
     S.running = false;
@@ -510,7 +518,10 @@ function setPair(name) {
 
 function renderPolicy() {
   const pairEl = $('pillPair');
-  if (pairEl) pairEl.textContent = S.pair;
+  if (pairEl) {
+    pairEl.textContent = S.pendingPair ? `${S.pair} → ${S.pendingPair}` : S.pair;
+    pairEl.title = S.pendingPair ? 'Switches as soon as the open position closes' : '';
+  }
   $('pillEdge').textContent = S.policy.minEdgeBps;
   $('pillSize').textContent = S.policy.maxTradeUsdc;
   $('pillDD').textContent = S.policy.drawdownStopPct;
@@ -697,9 +708,11 @@ function applyCommand(raw) {
     }
     if (S.pos) {
       const held = Math.round((Date.now() - S.pos.at) / 1000);
-      setReply(`<span class="warn">Not switching yet.</span> A ${PAIRS[S.pair].base} position is still open ` +
+      S.pendingPair = target;
+      renderPolicy();
+      setReply(`<span class="ok">Queued.</span> A ${PAIRS[S.pair].base} position is still open ` +
         `(entry ${Math.abs(S.pos.entryGap).toFixed(0)} bps, held ${held}s). The session closes one market before it opens another, ` +
-        `so wait for the exit or stop to fire, then say “trade ${PAIRS[target].base}”.`);
+        `so it will switch to ${target} the moment this position closes — nothing else to press.`);
       return;
     }
     setPair(target);
