@@ -1,10 +1,19 @@
+# dependencies
 node_modules/
+
+# secrets — never commit these
 .env
-.env.local
+.env.*
+!.env.example
+*.env
+*.pem
+*.key
+
+# local run output
 decisions.jsonl
-contracts/out/
-contracts/cache/
-contracts/broadcast/
+out/
+cache/
+broadcast/
+
+# OS noise
 .DS_Store
-THIRD_PARTY_NOTICES.md
-agent/node_modules
