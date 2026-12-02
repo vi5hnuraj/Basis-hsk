@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>BASIS — Trade the gap between HashKey Exchange and HSKSwap</title>
 <meta name="description" content="An AI agent that arbitrages the price gap between HashKey Exchange and HSKSwap, with an on-chain profit floor that reverts unprofitable fills." />
-<link rel="stylesheet" href="styles.css?v=17" />
+<link rel="stylesheet" href="styles.css?v=18" />
 </head>
 <body>
 
@@ -254,23 +254,35 @@
             </div>
             <form id="commandForm" class="command">
               <label class="sr-only" for="commandInput">Policy command</label>
-              <textarea id="commandInput" rows="3" placeholder="what's my pnl? · trade WETH · only trade gaps over 40 bps; max 2 USDT per trade"></textarea>
+              <textarea id="commandInput" rows="2" placeholder="type a change or a question — e.g. max 1 USDT per trade"></textarea>
               <button class="btn btn-solid btn-sm" type="submit">Apply</button>
             </form>
-            <p class="reply" id="reply">Ask “what’s my pnl?”, “what’s my position?”, or “switch target to WBTC/USDT”. Policy still works: “max 1 USDT per trade”, “stop at 3% drawdown”.</p>
-            <div class="presets presets-ask" aria-label="Example commands">
-              <button class="chip chip-ask" type="button" data-ask="what's my pnl?">What's my PnL?</button>
-              <button class="chip chip-ask" type="button" data-ask="what's my position?">What's my position?</button>
-              <button class="chip chip-ask" type="button" data-ask="what's my accuracy?">What's my accuracy?</button>
-              <button class="chip chip-ask" type="button" data-ask="trade WETH">Trade WETH</button>
-              <button class="chip chip-ask" type="button" data-ask="switch target to WBTC/USDT">Trade WBTC</button>
-              <button class="chip chip-ask" type="button" data-ask="switch back to WHSK">Back to WHSK</button>
+
+            <div class="chat-group">
+              <p class="group-label"><span class="dot dot-ask"></span>Ask · read only</p>
+              <div class="chips">
+                <button class="chip chip-ask" type="button" data-ask="what's my pnl?">What's my PnL?</button>
+                <button class="chip chip-ask" type="button" data-ask="what's my position?">What's my position?</button>
+                <button class="chip chip-ask" type="button" data-ask="what's my accuracy?">What's my accuracy?</button>
+              </div>
             </div>
-            <p class="small muted preset-note">Presets — one click sets all four limits at once. Typing above changes one limit and leaves the rest alone.</p>
-            <div class="presets">
-              <button class="chip" data-preset="conservative">Conservative</button>
-              <button class="chip" data-preset="balanced">Balanced</button>
-              <button class="chip" data-preset="aggressive">Aggressive</button>
+
+            <div class="chat-group">
+              <p class="group-label"><span class="dot dot-switch"></span>Switch market</p>
+              <div class="chips">
+                <button class="chip chip-switch" type="button" data-ask="trade WETH">Trade WETH</button>
+                <button class="chip chip-switch" type="button" data-ask="switch target to WBTC/USDT">Trade WBTC</button>
+                <button class="chip chip-switch" type="button" data-ask="switch back to WHSK">Back to WHSK</button>
+              </div>
+            </div>
+
+            <div class="chat-group">
+              <p class="group-label"><span class="dot dot-preset"></span>Risk preset · sets all four limits</p>
+              <div class="chips radios" role="radiogroup" aria-label="Risk presets">
+                <button class="chip chip-preset" role="radio" aria-checked="false" type="button" data-preset="conservative">Conservative</button>
+                <button class="chip chip-preset" role="radio" aria-checked="false" type="button" data-preset="balanced">Balanced</button>
+                <button class="chip chip-preset" role="radio" aria-checked="false" type="button" data-preset="aggressive">Aggressive</button>
+              </div>
             </div>
                     </div>
 
@@ -390,6 +402,14 @@
   </div>
 </footer>
 
-<script src="app.js?v=17"></script>
+
+<div class="pop" id="replyPop" hidden role="status" aria-live="polite">
+  <div class="pop-head">
+    <span>Agent reply</span>
+    <button class="pop-x" id="popClose" type="button" aria-label="Close reply">&times;</button>
+  </div>
+  <div class="pop-body reply" id="reply">Ask “what’s my pnl?”, “what’s my position?”, or “switch target to WBTC/USDT”. Policy still works: “max 1 USDT per trade”, “stop at 3% drawdown”.</div>
+</div>
+<script src="app.js?v=18"></script>
 </body>
 </html>

@@ -499,6 +499,9 @@ function setPair(name) {
   S.poolFeeBps = p.feeBps;
   S.lastAttempt = 0;
   S.lastSkipLog = 0;
+  const popClose = $('popClose');
+  if (popClose) popClose.addEventListener('click', () => { $('replyPop').hidden = true; });
+
   renderPairLabels();
   renderPolicy();
   renderMarket();
@@ -520,7 +523,17 @@ function renderPolicy() {
   if (dayEl) dayEl.textContent = S.policy.dailyLossPct;
 }
 
-function setReply(html) { $('reply').innerHTML = html; }
+function setReply(html) {
+  const body = $('reply');
+  if (!body) return;
+  body.innerHTML = html;
+  const pop = $('replyPop');
+  if (pop) {
+    pop.hidden = false;
+    pop.scrollTop = 0;
+    body.scrollTop = 0;
+  }
+}
 
 /* ---------- live on-chain readout (HSKChain Testnet, chain 133) ---------- */
 
@@ -903,11 +916,9 @@ function init() {
       const input = $('commandInput');
       if (input) input.value = q;
       send(q);
-      // A chip sends on click, so leave the box empty and bring the answer
-      // into view — the reply sits below the fold on a laptop screen.
+      // A chip sends on click: leave the box empty and flash the popup answer.
       if (input) input.value = '';
       const reply = $('reply');
-      if (reply) reply.scrollIntoView({ behavior: 'smooth', block: 'center' });
       reply?.classList.remove('reply-flash');
       void reply?.offsetWidth;
       reply?.classList.add('reply-flash');
@@ -935,8 +946,8 @@ function init() {
       if (preset === 'aggressive') { S.policy.minEdgeBps = 10; S.policy.maxTradeUsdc = 5; S.policy.drawdownStopPct = 12; }
       S.halted = false;
       S.sizeBps = 10000;
-      document.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', 'false'));
-      chip.setAttribute('aria-pressed', 'true');
+      document.querySelectorAll('.chip-preset').forEach((c) => c.setAttribute('aria-checked', 'false'));
+      chip.setAttribute('aria-checked', 'true');
       renderPolicy();
       renderSession();
       setReply(`<span class="ok">Preset applied.</span> Minimum net edge ${S.policy.minEdgeBps} bps, max ${S.policy.maxTradeUsdc} USDT per trade, drawdown stop ${S.policy.drawdownStopPct}%.`);
