@@ -184,6 +184,47 @@ forge script script/Deploy.s.sol --rpc-url https://mainnet.hsk.xyz --broadcast
 
 Then deposit quote liquidity into the session, call `startSession()`, and run the agent.
 
+### Deployed on HSKChain Testnet (chain 133)
+
+HSKSwap has no testnet deployment, so for the hackathon the protocol runs against a
+reference market deployed alongside it by `script/DeployTestnet.s.sol`: a 6-decimal
+test USDT, an 18-decimal test WHSK, a factory + pool the session reads its price from,
+and a constant-product router with seeded reserves. Same contracts, same policy, same
+receipts — only the venue is local to the testnet.
+
+```bash
+cd contracts
+export PRIVATE_KEY=…      # deployer, never committed
+export AGENT_ADDRESS=…    # the agent wallet
+forge script script/DeployTestnet.s.sol:DeployTestnet --rpc-url https://testnet.hsk.xyz --broadcast
+```
+
+The script seeds 100 test USDT, deposits 20 into the vault, allocates 15 to the session
+and opens it, so the deployed state is live the moment it finishes.
+
+| Contract | Testnet address |
+| --- | --- |
+| BasisSession | `0xe3bf232d73fc3c504ca0d8dc77ecd40d202129ff` |
+| BasisVault | `0x8947de04dd38b143e1a625969ff9691387f2a3cf` |
+| Reference pool | `0x6390674fe1ac130c145299396a5441510d052062` |
+| Router | `0x0a002725a40c46fcdbc7cca488f6469b8203ce96` |
+| Factory | `0xf663e8e608b401ebb815e4f046836f4f8965788a` |
+| Test USDT / WHSK | `0xb176b9ea780c534c47c15a9651f7af1b80302b10` / `0x66ffff1d5bd5cd41e4cd9695875f1e8e96bdd845` |
+
+Explorer: `https://testnet-explorer.hskchain.net/address/<address>`.
+
+Running the agent against it:
+
+```bash
+cd agent
+CHAIN_ID=133 RPC_URL=https://testnet.hsk.xyz \
+SESSION_ADDRESS=0xe3bf232d73fc3c504ca0d8dc77ecd40d202129ff \
+RISK_TOKEN=0x66ffff1d5bd5cd41e4cd9695875f1e8e96bdd845 \
+PAIR_ADDRESS=0x6390674fe1ac130c145299396a5441510d052062 \
+FAIR_PRICE_URL=https://api.mexc.com/api/v3/ticker/price?symbol=HSKUSDT \
+  node agent.mjs --live
+```
+
 To take deposits as well, deploy `BasisVault(USDT, owner, operator, feeRecipient)`,
 point it at the session with `setRoles(owner, operator, feeRecipient, session)`,
 `allocate()` working capital, and report the deployed capital with `reportNav()`

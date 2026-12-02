@@ -122,6 +122,25 @@ function chainReceipt(noteId, realisedBps, missed) {
   return STATS.receiptHead;
 }
 
+/** Re-reads the size budget the record has earned: a miss halves it on chain,
+    a hit earns it back, so the agent must size with the live number. */
+async function syncBudget(client) {
+  if (!CFG.session) return;
+  try {
+    const [p, bps] = await Promise.all([
+      client.readContract({ address: CFG.session, abi: SESSION_ABI, functionName: 'policy' }),
+      client.readContract({ address: CFG.session, abi: SESSION_ABI, functionName: 'sizeBps' })
+    ]);
+    const allowed = (Number(p[0]) / 10 ** CFG.quoteDecimals) * (Number(bps) / 10000);
+    if (allowed > 0 && Math.abs(allowed - CFG.sizeUsdc) > 1e-9) {
+      console.log(`size budget now ${allowed.toFixed(2)} USDT (${Number(bps) / 100}% of the cap)`);
+      CFG.sizeUsdc = allowed;
+    }
+  } catch {
+    /* older session without sizeBps(): keep the local setting */
+  }
+}
+
 /** Risk appetite scales the size the agent is allowed to ask for. */
 function appetiteFactor() {
   const a = (process.env.RISK_APPETITE ?? 'medium').toLowerCase();
@@ -409,6 +428,16 @@ async function main() {
         console.log(`on-chain policy requires ${onchainMinEdge} bps edge; raising local ${CFG.minEdgeBps} → ${onchainMinEdge}`);
         CFG.minEdgeBps = onchainMinEdge;
       }
+      // A miss halves the session's size budget on chain. Asking for the full
+      // cap after that is rejected as SizeExceeded, so follow the budget the
+      // record earned instead of the one the config started with.
+      const sizeBps = Number(await publicClient.readContract({ address: CFG.session, abi: SESSION_ABI, functionName: 'sizeBps' }));
+      const capUsdt = Number(p[0]) / 10 ** CFG.quoteDecimals;
+      const allowedUsdt = capUsdt * (sizeBps / 10000);
+      if (allowedUsdt > 0 && allowedUsdt < CFG.sizeUsdc) {
+        console.log(`session size budget is ${sizeBps / 100}% of ${capUsdt} USDT; lowering local size ${CFG.sizeUsdc} → ${allowedUsdt.toFixed(2)}`);
+        CFG.sizeUsdc = allowedUsdt;
+      }
     } catch {
       /* older session without policy(): keep the local setting */
     }
@@ -450,6 +479,7 @@ async function main() {
   let ticks = 0;
   const tick = async () => {
     try {
+      if (LIVE && !POS.open) await syncBudget(publicClient);
       const { fair, fairAt } = await readFairPrice();
       const pool = await readPoolPrice(publicClient);
       const m = priceTrade({ fair, pool });
@@ -487,6 +517,10 @@ async function main() {
             functionName: 'closePosition',
             args: [minOutQuote]
           });
+          // Wait for the sale to land: an exit still pending while the next
+          // entry is bought would sell that new inventory instead.
+          const exitRc = await publicClient.waitForTransactionReceipt({ hash: exitTx });
+          if (exitRc.status !== 'success') throw new Error(`closePosition reverted on chain (${exitTx})`);
           record({
             ...base,
             action: 'EXIT_SENT',
@@ -602,6 +636,10 @@ async function main() {
         functionName: 'execute',
         args: [noteId, direction, m.notionalRaw, minOutRaw, fairPrice, observedAt]
       });
+      // A mined-but-reverted fill would otherwise be booked as an open
+      // position the session does not actually hold.
+      const rc = await publicClient.waitForTransactionReceipt({ hash });
+      if (rc.status !== 'success') throw new Error(`execute reverted on chain (${hash})`);
       POS.open = {
         entryPool: pool, entryFair: fair, sizeUsdt: CFG.sizeUsdc,
         at: Date.now(), predicted: predictedBps, pair: CFG.pairName
