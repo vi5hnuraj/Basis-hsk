@@ -319,3 +319,5 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;border-radiu
 .pop-x:hover{color:var(--ink)}
 .pop-body{margin:0;padding:12px 14px 14px;overflow-y:auto;font-size:12.2px;line-height:1.6;color:#c9cbc0}
 .pop-body .q-echo{color:#9fb168}
+.pop-head{cursor:pointer}
+.pop-x{min-width:26px;min-height:26px}

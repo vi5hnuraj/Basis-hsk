@@ -499,9 +499,6 @@ function setPair(name) {
   S.poolFeeBps = p.feeBps;
   S.lastAttempt = 0;
   S.lastSkipLog = 0;
-  const popClose = $('popClose');
-  if (popClose) popClose.addEventListener('click', () => { $('replyPop').hidden = true; });
-
   renderPairLabels();
   renderPolicy();
   renderMarket();
@@ -530,7 +527,7 @@ function setReply(html) {
   const pop = $('replyPop');
   if (pop) {
     pop.hidden = false;
-    pop.scrollTop = 0;
+    pop.style.display = 'flex';   // belt and braces: a stale stylesheet must not keep it open
     body.scrollTop = 0;
   }
 }
@@ -909,6 +906,16 @@ function init() {
     const el = $(id);
     if (el) el.addEventListener('click', crash);
   });
+
+  const closePop = () => {
+    const pop = $('replyPop');
+    if (!pop) return;
+    pop.hidden = true;
+    pop.style.display = 'none';
+  };
+  const popHead = document.querySelector('.pop-head');
+  if (popHead) popHead.addEventListener('click', closePop);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closePop(); });
 
   document.querySelectorAll('[data-ask]').forEach((b) => {
     b.addEventListener('click', () => {
