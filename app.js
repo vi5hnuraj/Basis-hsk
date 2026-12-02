@@ -429,7 +429,7 @@ function renderReceipts() {
     return `
       <button type="button" class="c-row ${r.kind === 'stop' ? 'stop' : r.missed ? 'miss' : 'hit'}" data-seq="${r.seq}" aria-expanded="false">
         <span class="c-top"><b>#${r.seq}</b><span class="c-val">${label}</span><span class="c-hash">${r.h.slice(0, 10)}</span></span>
-        <span class="c-link">↑ ${r.prev.slice(0, 10)}</span>
+        <span class="c-link">previous ${r.prev.slice(0, 10)}</span>
         <span class="c-detail" hidden>
           <span class="c-k">note</span> #${r.noteId} · ${kind}<br>
           <span class="c-k">outcome</span> ${r.realisedBps} bps · prediction ${r.missed ? 'missed' : 'held'}<br>
