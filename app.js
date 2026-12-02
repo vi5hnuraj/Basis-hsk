@@ -604,22 +604,43 @@ const ASK_ACC = /\b(accuracy|sworn|score|hit rate|size budget|size cap|budget)\b
 const money = (v, d = 4) => (v < 0 ? '-' : v > 0 ? '+' : '') + Math.abs(v).toFixed(d);
 
 /** The whole book, in one structured answer. Read-only: never changes policy. */
-function statusReport() {
+/* Three questions, three different answers — one shared report made every chip
+   look like the same reply. */
+function statusReport(kind = 'pnl') {
   const p = PAIRS[S.pair];
   const graded = S.hits + S.misses;
   const gross = S.pnl + S.costs;
   const held = S.pos ? Math.max(0, Math.round((Date.now() - S.pos.at) / 1000)) : 0;
-  const position = S.pos
-    ? `long ${p.base} · entry gap ${Math.abs(S.pos.entryGap).toFixed(0)} bps · held ${held}s · ${S.pos.size.toFixed(2)} USDT`
-    : 'flat · nothing open';
   const last = S.receipts[0];
-  return '<span class="rpt">' +
-    `<b>${S.pair}</b> · ${S.halted ? 'halted' : S.running ? 'running' : 'paused'}<br>` +
-    `Position: ${position}<br>` +
+  const head = `<b>${S.pair}</b> · ${S.halted ? 'halted' : S.running ? 'running' : 'paused'}<br>`;
+
+  if (kind === 'position') {
+    if (!S.pos) {
+      return '<span class="rpt">' + head +
+        'Position: flat · nothing open<br>' +
+        'It fills only when the gap clears fees, gas and slippage; a trade that would not earn reverts on chain.' +
+        '</span>';
+    }
+    return '<span class="rpt">' + head +
+      `Position: long ${p.base} · entry gap ${Math.abs(S.pos.entryGap).toFixed(0)} bps · held ${held}s · ` +
+        `${S.pos.size.toFixed(2)} USDT<br>` +
+      `Sworn net edge at entry: ${S.pos.predicted} bps · pool at entry ${S.pos.entryPool.toFixed(5)}<br>` +
+      'The exit fires when the gap decays to the profit floor; a close that would lose money reverts on chain.' +
+      '</span>';
+  }
+
+  if (kind === 'accuracy') {
+    return '<span class="rpt">' + head +
+      `Sworn accuracy: ${graded ? Math.round((S.hits / graded) * 100) + '% (' + S.hits + '/' + graded + ')' : '—'} — ` +
+        `what the agent swore before each fill vs what realised after<br>` +
+      `Hits ${S.hits} · misses ${S.misses} · reverts ${S.reverts} · skipped for cost ${S.skips}<br>` +
+      `Size cap: ${(S.sizeBps / 100).toFixed(0)}% of ${S.policy.maxTradeUsdc} USDT = ${effectiveSize().toFixed(2)} USDT per trade` +
+      '</span>' + liveReport();
+  }
+
+  return '<span class="rpt">' + head +
     `Realised PnL: ${money(S.pnl)} USDT net of cost · gross ${money(gross)} · costs ${S.costs.toFixed(4)}<br>` +
-    `Fills ${S.fills} · reverts ${S.reverts} · skipped ${S.skips} · sworn accuracy ` +
-      `${graded ? Math.round((S.hits / graded) * 100) + '% (' + S.hits + '/' + graded + ')' : '—'}<br>` +
-    `Size cap: ${(S.sizeBps / 100).toFixed(0)}% of ${S.policy.maxTradeUsdc} USDT = ${effectiveSize().toFixed(2)} USDT per trade<br>` +
+    `Fills ${S.fills} · reverts ${S.reverts} · skipped ${S.skips} · receipts ${S.receipts.length}<br>` +
     `Receipt: ${last ? `#${last.noteId} ${last.h}` : 'head ' + S.receiptHead}` +
     '</span>' + liveReport();
 }
@@ -646,7 +667,8 @@ function applyCommand(raw) {
 
   // 1. Questions about the book come first: they never touch policy.
   if (ASK_PNL.test(text) || ASK_POS.test(text) || ASK_ACC.test(text)) {
-    setReply(statusReport());
+    const kind = ASK_ACC.test(text) ? 'accuracy' : ASK_POS.test(text) ? 'position' : 'pnl';
+    setReply(statusReport(kind));
     renderSession();
     return;
   }
