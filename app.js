@@ -788,7 +788,17 @@ function downloadEvidence() {
   const payload = {
     project: 'BASIS',
     track: 'HSK Chain Horizon Hackathon — Track 1, AI Agent Trading',
-    network: { name: 'HSK Chain mainnet', chainId: 177 },
+    network: {
+      name: 'HSK Chain testnet',
+      chainId: 133,
+      contracts: {
+        session: '0x57a98e39635674edeb37a104fe16ff4a16751515',
+        vault: '0x7d8e0318564cd9abf907b942f7df5378433a6125',
+        referencePool: '0x0d8692e26f6545bf447c85229a51cd7ba5317e9a',
+        router: '0xe13bd69fa33deaa570f61f16b74c7eb93f9da2f7'
+      },
+      note: 'Contracts are deployed and verified on testnet 133. Mainnet 177 deployment is pending the demo-day selection.'
+    },
     notice: 'Prices and fills in this file come from the local simulation in this demo page, not from live exchange data or a deployed contract.',
     session: {
       activePair: S.pair,
