@@ -7,3 +7,4 @@ contracts/cache/
 contracts/broadcast/
 .DS_Store
 THIRD_PARTY_NOTICES.md
+agent/node_modules

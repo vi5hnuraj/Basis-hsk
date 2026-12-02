@@ -253,7 +253,7 @@ function setPair(name) {
   CFG.pairName = key;
   CFG.pair = p.pair;
   CFG.session = p.session;
-  CFG.riskToken = p.riskToken;
+  CFG.riskToken = process.env.RISK_TOKEN ?? p.riskToken;
   CFG.riskDecimals = Number(process.env.RISK_DECIMALS ?? p.riskDecimals);
   const start = p.last ?? SIM_PRICES[key];
   sim.exchange = start.ex;
@@ -378,7 +378,8 @@ async function main() {
     if (!CFG.session) throw new Error('SESSION_ADDRESS is required in live mode');
     publicClient = createPublicClient({ transport: http(CFG.rpcUrl) });
     const chainId = await publicClient.getChainId();
-    if (chainId !== 177) throw new Error(`expected HSK mainnet (177), got ${chainId}`);
+    const expected = Number(process.env.CHAIN_ID ?? 177);
+    if (chainId !== expected) throw new Error(`expected chain ${expected}, got ${chainId}`);
 
     // A session is bound to one risk token and one pool. Refuse to point a
     // WETH plan at a WHSK session: the router would revert, or worse, trade.
