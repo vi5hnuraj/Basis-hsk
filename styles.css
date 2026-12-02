@@ -111,6 +111,16 @@ h2{font-size:clamp(25px,2.7vw,34px);line-height:1.14;letter-spacing:-.03em;font-
 
 /* agent */
 .section-agent{background:linear-gradient(180deg,#0a0a0c,#08080a)}
+/* live testnet readout: the deployed session, read straight from chain 133 */
+.live-strip{display:grid;grid-template-columns:1.6fr .7fr .7fr .8fr .8fr;gap:10px;padding:14px 16px;margin-bottom:18px;border:1px solid var(--line-soft);border-radius:12px;background:#0b0b0e}
+.live-cell{display:flex;flex-direction:column;gap:4px;min-width:0}
+.live-cell .k{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.live-cell .v{font-size:13px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.live-cell .v a{color:var(--accent);text-decoration:none;border-bottom:1px solid rgba(200,255,60,.3)}
+.live-cell .v a:hover{border-bottom-color:var(--accent)}
+.live-wide .v{white-space:normal}
+@media (max-width:980px){.live-strip{grid-template-columns:1fr 1fr}}
+
 .agent-grid{display:grid;grid-template-columns:1.55fr .85fr;gap:22px;align-items:start}
 .col{display:flex;flex-direction:column;gap:22px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px}

@@ -187,15 +187,22 @@ Then deposit quote liquidity into the session, call `startSession()`, and run th
 ### Deployed on HSKChain Testnet (chain 133)
 
 HSKSwap has no testnet deployment, so for the hackathon the protocol runs against a
-reference market deployed alongside it by `script/DeployTestnet.s.sol`: a 6-decimal
-test USDT, an 18-decimal test WHSK, a factory + pool the session reads its price from,
-and a constant-product router with seeded reserves. Same contracts, same policy, same
-receipts — only the venue is local to the testnet.
+**reference market** deployed alongside it by `script/DeployTestnet.s.sol`
+(`src/ReferenceMarket.sol`): a 6-decimal test USDT, an 18-decimal test WHSK, a factory and a
+pool the session reads its price from, and a constant-product router.
+
+The venue behaves like a pool rather than a screenshot: every swap by the router moves the
+reserves and **writes the post-trade price back into the pool's `slot0`**, so the price the
+agent reads next is the price its own trade left behind. A keeper (`agent/keeper.mjs`) plays
+the role other arbitrageurs play on a live pool — it rebalances the venue toward the live
+exchange price, which is what lets a spread the agent entered actually converge.
+
+Same contracts, same policy, same receipts — only the venue is local to the testnet.
 
 ```bash
 cd contracts
 export PRIVATE_KEY=…      # deployer, never committed
-export AGENT_ADDRESS=…    # the agent wallet
+export AGENT_ADDRESS=…    # the agent wallet (also the router's keeper)
 forge script script/DeployTestnet.s.sol:DeployTestnet --rpc-url https://testnet.hsk.xyz --broadcast
 ```
 
@@ -204,26 +211,67 @@ and opens it, so the deployed state is live the moment it finishes.
 
 | Contract | Testnet address |
 | --- | --- |
-| BasisSession | `0xe3bf232d73fc3c504ca0d8dc77ecd40d202129ff` |
-| BasisVault | `0x8947de04dd38b143e1a625969ff9691387f2a3cf` |
-| Reference pool | `0x6390674fe1ac130c145299396a5441510d052062` |
-| Router | `0x0a002725a40c46fcdbc7cca488f6469b8203ce96` |
-| Factory | `0xf663e8e608b401ebb815e4f046836f4f8965788a` |
-| Test USDT / WHSK | `0xb176b9ea780c534c47c15a9651f7af1b80302b10` / `0x66ffff1d5bd5cd41e4cd9695875f1e8e96bdd845` |
+| BasisSession | `0x57a98e39635674edeb37a104fe16ff4a16751515` |
+| BasisVault | `0x7d8e0318564cd9abf907b942f7df5378433a6125` |
+| Reference pool | `0x0d8692e26f6545bf447c85229a51cd7ba5317e9a` |
+| Router (keeper-gated mark) | `0xe13bd69fa33deaa570f61f16b74c7eb93f9da2f7` |
+| Factory | `0x16becff0569be7f5b62caf8f438b1a8802383c39` |
+| Test USDT / WHSK | `0xec559f4fec720c9eeaa57b61e9b696020e2ddf2b` / `0x31a9d9d2837b2bb31624712c76b4d2ae263e3d81` |
 
 Explorer: `https://testnet-explorer.hskchain.net/address/<address>`.
 
-Running the agent against it:
+### One live cycle, start to finish
+
+Run on 2 December 2026 against the deployed session above, with the live MEXC HSK/USDT
+price as the exchange side:
+
+| Step | What happened | Transaction |
+| --- | --- | --- |
+| 1 | Keeper left the pool 250 bps under the exchange (a stale venue after a big sell) | `0x70b3d35ee84e81c4eae8c11c085e…` |
+| 2 | Agent swore 186 bps net and bought 2.00 test USDT of WHSK | [`0x622cbd6b70f03916078145601c86f25449dcaa7f3b9d13aaac75121d1f69f66c`](https://testnet-explorer.hskchain.net/tx/0x622cbd6b70f03916078145601c86f25449dcaa7f3b9d13aaac75121d1f69f66c) |
+| 3 | Keeper pulled the venue to the exchange price (the arb being worked) | `0xeeb78038be1d12976fdabbeaf580de74641a4f94…` |
+| 4 | Agent saw the gap converge and called `closePosition()` | [`0x1210759bf81b15cf6b878886b1c9f0fdf60e7670535a82eeb87c21784ce874a5`](https://testnet-explorer.hskchain.net/tx/0x1210759bf81b15cf6b878886b1c9f0fdf60e7670535a82eeb87c21784ce874a5) |
+
+Result, read back from the session: equity **15.037653 test USDT** against a 15.000000 start
+(**+0.037653, +25 bps on capital**), 1 sworn note, **graded 223 bps realised against 186 sworn —
+a hit**, size budget restored to 100%, inventory flat, `receiptHead`
+`0xc3f113400410ad8b684d0a0c7be098591bba37376327aa5301f378b6a6c108f6`.
+
+Running it yourself — keeper first, then the agent:
 
 ```bash
 cd agent
 CHAIN_ID=133 RPC_URL=https://testnet.hsk.xyz \
-SESSION_ADDRESS=0xe3bf232d73fc3c504ca0d8dc77ecd40d202129ff \
-RISK_TOKEN=0x66ffff1d5bd5cd41e4cd9695875f1e8e96bdd845 \
-PAIR_ADDRESS=0x6390674fe1ac130c145299396a5441510d052062 \
+ROUTER_ADDRESS=0xe13bd69fa33deaa570f61f16b74c7eb93f9da2f7 \
+SEED_STALE_BPS=250 SEED_HOLD_MS=28000 \
+  node keeper.mjs
+
+CHAIN_ID=133 RPC_URL=https://testnet.hsk.xyz \
+SESSION_ADDRESS=0x57a98e39635674edeb37a104fe16ff4a16751515 \
+RISK_TOKEN=0x31a9d9d2837b2bb31624712c76b4d2ae263e3d81 \
+PAIR_ADDRESS=0x0d8692e26f6545bf447c85229a51cd7ba5317e9a \
 FAIR_PRICE_URL=https://api.mexc.com/api/v3/ticker/price?symbol=HSKUSDT \
   node agent.mjs --live
 ```
+
+### The web chat and the agent CLI are the same policy language
+
+The page's chat panel writes to the scripted book (it never signs anything from a browser),
+and the CLI takes the same sentences through `POLICY_TEXT`. Both parse the same five knobs:
+
+| You say | Contract field | CLI |
+| --- | --- | --- |
+| "only trade gaps over 40 bps" | `minEdgeBps` | `POLICY_TEXT="only trade gaps over 40 bps"` |
+| "max 1 USDT per trade" | `maxTradeQuoteRaw` | `POLICY_TEXT="max 1 USDT per trade"` |
+| "stop at 3% drawdown" | `maxDrawdownBps` | `POLICY_TEXT="stop at 3% drawdown"` |
+| "cooldown 10s" | `cooldownSec` | `POLICY_TEXT="cooldown 10s"` |
+| "trade WBTC" / "back to WHSK" | pair + session binding | `PAIR=WBTC/USDT` with its own `*_SESSION_ADDRESS` |
+
+The difference is authority: in the browser these change the demo, in the CLI the agent then
+submits to the session, and the session enforces its own copy of the policy on chain. When the
+agent's local copy is looser than the chain's, the agent adopts the on-chain numbers
+(`minEdgeBps`, `sizeBps`) before it trades — that is why a miss visibly halves the size it is
+allowed to ask for.
 
 To take deposits as well, deploy `BasisVault(USDT, owner, operator, feeRecipient)`,
 point it at the session with `setRoles(owner, operator, feeRecipient, session)`,
@@ -236,13 +284,16 @@ point it at the session with `setRoles(owner, operator, feeRecipient, session)`,
 ## Status — what is real and what is not
 
 Real and verified here: contract logic and **38 unit tests**, the agent decision loop (simulation and
-live read-only), mainnet connectivity on chain 177 reading the live `WHSK/USDT` pool, and the site.
-The HSKSwap router, factory, pool and token addresses in `config/addresses.json` are verified on chain,
-not copied from a doc.
+live), **a live deployment on HSKChain Testnet (chain 133) with a completed, graded trade cycle** (see
+above: +0.037653 test USDT, sworn 186 bps against 223 bps realised), a real exchange feed on the fair
+side (MEXC HSK/USDT), and a site that reads that session's equity, notes and size budget straight from
+the testnet RPC. The HSKSwap router, factory, pool and token addresses in `config/addresses.json` are
+verified on chain 177, not copied from a doc — the testnet venue is ours because HSKSwap has none.
 
-Not done yet: no live fair-price feed from HashKey Exchange (the fair side is simulated around the real
-pool and the agent says so), no USDT working capital in a session, and — until the deploy transaction
-confirms — no mainnet address. The site's prices are simulated and labelled as such.
+Not done yet: no live fair-price feed from **HashKey Exchange itself** (the fair side comes from MEXC),
+no mainnet deployment (mainnet needs real HSK for gas; the fork run in `docs/` shows the full cycle
+there), and the browser dashboard's prices are modelled and labelled as such — the on-chain readout
+beside it is real.
 
 ## Why BASIS is original
 

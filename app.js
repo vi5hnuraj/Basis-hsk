@@ -419,6 +419,79 @@ function renderPolicy() {
 
 function setReply(html) { $('reply').innerHTML = html; }
 
+/* ---------- live on-chain readout (HSKChain Testnet, chain 133) ---------- */
+
+const CHAIN = {
+  rpc: 'https://testnet.hsk.xyz',
+  session: '0x57a98e39635674edeb37a104fe16ff4a16751515',
+  quote: '0xec559f4fec720c9eeaa57b61e9b696020e2ddf2b'
+};
+
+const LIVE = { usdt: null, start: null, notes: null, hits: null, misses: null, sizeBps: null, at: null };
+
+async function ethCall(to, data) {
+  const res = await fetch(CHAIN.rpc, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'eth_call', params: [{ to, data }, 'latest'] })
+  });
+  const body = await res.json();
+  if (body.error || !body.result) throw new Error(body.error ? body.error.message : 'no result');
+  return BigInt(body.result);
+}
+
+function addrWord(a) {
+  return a.toLowerCase().replace(/^0x/, '').padStart(64, '0');
+}
+
+/// Reads the deployed session. Best effort: the simulator below never waits on it.
+async function refreshLive() {
+  try {
+    const [usdt, notes, hits, misses, size, start] = await Promise.all([
+      ethCall(CHAIN.quote, '0x70a08231' + addrWord(CHAIN.session)),
+      ethCall(CHAIN.session, '0x317a4c76'),
+      ethCall(CHAIN.session, '0x582598a7'),
+      ethCall(CHAIN.session, '0xdd9be62e'),
+      ethCall(CHAIN.session, '0x91a7cd99'),
+      ethCall(CHAIN.session, '0xe9a4f6bc')
+    ]);
+    LIVE.usdt = Number(usdt) / 1e6;
+    LIVE.notes = Number(notes);
+    LIVE.hits = Number(hits);
+    LIVE.misses = Number(misses);
+    LIVE.sizeBps = Number(size);
+    LIVE.start = Number(start) / 1e6;
+    LIVE.at = Date.now();
+    renderLive();
+  } catch (err) {
+    /* a public RPC can rate limit: keep the last read, never break the page */
+  }
+}
+
+function livePnl() {
+  return LIVE.usdt === null ? null : LIVE.usdt - LIVE.start;
+}
+
+function renderLive() {
+  if (!$('liveEquity')) return;
+  const pnl = livePnl();
+  $('liveEquity').textContent = pnl === null
+    ? '—'
+    : `${LIVE.usdt.toFixed(4)} USDT (${pnl >= 0 ? '+' : ''}${pnl.toFixed(4)})`;
+  $('liveNotes').textContent = LIVE.notes === null ? '—' : String(LIVE.notes);
+  $('liveGraded').textContent = LIVE.hits === null ? '—' : `${LIVE.hits} hit · ${LIVE.misses} miss`;
+  $('liveSize').textContent = LIVE.sizeBps === null ? '—' : `${(LIVE.sizeBps / 100).toFixed(0)}% of the cap`;
+}
+
+/// Appended to the chat's PnL/position answer: the same question, on chain.
+function liveReport() {
+  if (LIVE.usdt === null) return '';
+  const pnl = livePnl();
+  return '<br><span class="muted">On chain, HSKChain Testnet 133: equity ' + LIVE.usdt.toFixed(4) + ' USDT ' +
+    '(' + (pnl >= 0 ? '+' : '') + pnl.toFixed(4) + ' since start) · ' + LIVE.notes + ' sworn notes · ' +
+    LIVE.hits + ' hit / ' + LIVE.misses + ' miss · size budget ' + (LIVE.sizeBps / 100).toFixed(0) + '%</span>';
+}
+
 /* ---------- natural-language chat: questions, pair switches, policy ---------- */
 
 const ASK_PNL = /\b(pnl|p&l|profit|profits|net profit|earnings?|made|earned)\b/;
@@ -445,7 +518,7 @@ function statusReport() {
       `${graded ? Math.round((S.hits / graded) * 100) + '% (' + S.hits + '/' + graded + ')' : '—'}<br>` +
     `Size cap: ${(S.sizeBps / 100).toFixed(0)}% of ${S.policy.maxTradeUsdc} USDT = ${effectiveSize().toFixed(2)} USDT per trade<br>` +
     `Receipt: ${last ? `#${last.noteId} ${last.h}` : 'head ' + S.receiptHead}` +
-    '</span>';
+    '</span>' + liveReport();
 }
 
 function applyCommand(raw) {
@@ -640,6 +713,8 @@ function init() {
   setDecision('idle', 'Waiting for a gap',
     'The agent is watching both venues. Nothing fires until the gap covers the cost of trading it, plus the minimum you set.');
   setInterval(tick, TICK_MS);
+  refreshLive();
+  setInterval(refreshLive, 20000);
 
   $('pauseBtn').addEventListener('click', () => {
     S.running = !S.running;

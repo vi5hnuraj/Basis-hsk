@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>BASIS — Trade the gap between HashKey Exchange and HSKSwap</title>
 <meta name="description" content="An AI agent that arbitrages the price gap between HashKey Exchange and HSKSwap, with an on-chain profit floor that reverts unprofitable fills." />
-<link rel="stylesheet" href="styles.css?v=3" />
+<link rel="stylesheet" href="styles.css?v=4" />
 </head>
 <body>
 
@@ -120,6 +120,17 @@
       <div class="sec-head">
         <h2>The agent, running.</h2>
         <p class="muted">Change the limits in plain English on the right. The policy applies to the next decision — and to the contract.</p>
+      </div>
+
+      <div class="live-strip" id="liveStrip">
+        <div class="live-cell live-wide">
+          <span class="k">Live on HSKChain Testnet · chain 133</span>
+          <span class="v">Session <a href="https://testnet-explorer.hskchain.net/address/0x57a98e39635674edeb37a104fe16ff4a16751515" target="_blank" rel="noreferrer">0x57a9…1515</a> · Vault <a href="https://testnet-explorer.hskchain.net/address/0x7d8e0318564cd9abf907b942f7df5378433a6125" target="_blank" rel="noreferrer">0x7d8e…6125</a> · Pool <a href="https://testnet-explorer.hskchain.net/address/0x0d8692e26f6545bf447c85229a51cd7ba5317e9a" target="_blank" rel="noreferrer">0x0d86…7e9a</a></span>
+        </div>
+        <div class="live-cell"><span class="k">Equity</span><span class="v" id="liveEquity">—</span></div>
+        <div class="live-cell"><span class="k">Sworn notes</span><span class="v" id="liveNotes">—</span></div>
+        <div class="live-cell"><span class="k">Graded</span><span class="v" id="liveGraded">—</span></div>
+        <div class="live-cell"><span class="k">Size budget</span><span class="v" id="liveSize">—</span></div>
       </div>
 
       <div class="agent-grid">
@@ -370,11 +381,11 @@
       <p class="small muted">Chain ID 133 · HSKChain Testnet</p>
       <p class="small muted">The dashboard above is a local simulation. No funds move on this page.</p>
       <p class="small muted">Session guardrails, prediction grading and vault accounting · contracts live on chain 133</p>
-      <p class="small muted">Session: <a id="session-address" href="https://testnet-explorer.hskchain.net/address/0xe3bf232d73fc3c504ca0d8dc77ecd40d202129ff">0xe3bf…29ff</a> · Vault: <a id="vault-address" href="https://testnet-explorer.hskchain.net/address/0x8947de04dd38b143e1a625969ff9691387f2a3cf">0x8947…a3cf</a> · Reference pool: <a href="https://testnet-explorer.hskchain.net/address/0x6390674fe1ac130c145299396a5441510d052062">0x6390…2062</a></p>
+      <p class="small muted">Session: <a id="session-address" href="https://testnet-explorer.hskchain.net/address/0x57a98e39635674edeb37a104fe16ff4a16751515">0x57a9…1515</a> · Vault: <a id="vault-address" href="https://testnet-explorer.hskchain.net/address/0x7d8e0318564cd9abf907b942f7df5378433a6125">0x7d8e…6125</a> · Reference pool: <a href="https://testnet-explorer.hskchain.net/address/0x0d8692e26f6545bf447c85229a51cd7ba5317e9a">0x0d86…7e9a</a></p>
     </div>
   </div>
 </footer>
 
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

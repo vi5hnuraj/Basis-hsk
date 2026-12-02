@@ -3,7 +3,8 @@ pragma solidity 0.8.30;
 
 import {BasisSession} from "../src/BasisSession.sol";
 import {BasisVault} from "../src/BasisVault.sol";
-import {MockERC20, MockV3Factory, MockV3Pool, MockV3Router} from "../test/Mocks.sol";
+import {ReferencePool, ReferenceFactory, ReferenceRouter} from "../src/ReferenceMarket.sol";
+import {MockERC20} from "../test/Mocks.sol";
 
 interface Vm2 {
     function envAddress(string calldata) external view returns (address);
@@ -16,9 +17,10 @@ interface Vm2 {
 /// @notice One-shot HSK testnet deployment. HSKChain Testnet has no HSKSwap
 ///         pool, so this deploys a reference market alongside the protocol:
 ///         a 6-decimal quote token, an 18-decimal risk token, a factory + pool
-///         that the session reads its price from, and a constant-product
-///         router with seeded reserves. Same contracts, same policy, same
-///         receipts — only the venue is local to the testnet.
+///         the session reads its price from, and a constant-product router that
+///         writes the post-trade price back into the pool.
+///         The router's keeper can move the venue to the live exchange price,
+///         the way outside arbitrageurs would, so a spread can converge.
 /// @dev Required environment:
 ///        PRIVATE_KEY     deployer/owner key
 ///        AGENT_ADDRESS   the wallet the agent signs with
@@ -52,14 +54,15 @@ contract DeployTestnet {
         d.quote = address(new MockERC20("Test USD", "USDT", 6));
         d.risk = address(new MockERC20("Wrapped HSK", "WHSK", 18));
 
-        d.factory = address(new MockV3Factory());
+        d.factory = address(new ReferenceFactory());
+
         // token0 = risk, token1 = quote, the same ordering the mainnet
         // WHSK/USDT pool has, so slot0 means the same thing on both venues.
-        d.pool = address(new MockV3Pool(d.risk, d.quote, 3000));
-        MockV3Pool(d.pool).setPrice(PRICE_1E18);
-        MockV3Factory(d.factory).setPool(d.quote, d.risk, 3000, d.pool);
+        d.pool = address(new ReferencePool(d.risk, d.quote, 3000));
+        ReferencePool(d.pool).setPrice(PRICE_1E18);
+        ReferenceFactory(d.factory).setPool(d.quote, d.risk, 3000, d.pool);
 
-        d.router = address(new MockV3Router(d.factory, d.risk));
+        d.router = address(new ReferenceRouter(d.factory, d.risk, d.quote, d.pool, agent));
         MockERC20(d.quote).mint(d.router, POOL_DEPTH_QUOTE);
         MockERC20(d.risk).mint(d.router, POOL_DEPTH_RISK);
 
