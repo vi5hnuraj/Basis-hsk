@@ -362,3 +362,9 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;border-radiu
 .chain-foot a:hover{color:#cfe08a}
 
 .r-foot code{white-space:nowrap}
+
+/* real testnet settlement inside the chain popup */
+.chain-real{margin-top:12px;padding-top:10px;border-top:1px solid #1d2118;display:flex;flex-direction:column;gap:6px}
+.c-sec{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:#7f8a63;margin-bottom:2px}
+.c-row.real{text-decoration:none;border-left-color:#3d5a2a}
+.c-row.real:hover{border-color:#5d7233;background:#151b12}

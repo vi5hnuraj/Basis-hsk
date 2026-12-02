@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>BASIS — Trade the gap between HashKey Exchange and HSKSwap</title>
 <meta name="description" content="An AI agent that arbitrages the price gap between HashKey Exchange and HSKSwap, with an on-chain profit floor that reverts unprofitable fills." />
-<link rel="stylesheet" href="styles.css?v=33" />
+<link rel="stylesheet" href="styles.css?v=34" />
 </head>
 <body>
 
@@ -204,15 +204,6 @@
             <h3>A record for every result.</h3>
             <p>Every decision is logged with its gap, modelled cost and outcome. Download the session as JSON and recompute the edge yourself.</p>
             <button class="btn btn-solid btn-sm" id="evidenceBtn2">Download evidence JSON</button>
-            <p class="ev-lead">Settled on HSKChain Testnet · chain 133. Open any hash in the explorer:</p>
-            <ul class="ev-txs">
-              <li><a href="https://testnet-explorer.hskchain.net/tx/0xb78d1a79f2d2fce7f9bd58065a3bf1c728c4b4d93be64a511d6ef86667715fd4" target="_blank" rel="noreferrer">note 7 · fill</a><span>0xb78d1a79…5fd4</span></li>
-              <li><a href="https://testnet-explorer.hskchain.net/tx/0xde8488857da7bcbfbfd3292a5732d7ebe90a45ac8870f49dad8c9710efddc6fe" target="_blank" rel="noreferrer">note 1 · fill</a><span>0xde848885…c6fe</span></li>
-              <li><a href="https://testnet-explorer.hskchain.net/tx/0x8047afc64de61c99661f6a54e1fe6c951b9964686ef77eca92e9ef77dda9cc3d" target="_blank" rel="noreferrer">note 2 · fill</a><span>0x8047afc6…cc3d</span></li>
-              <li><a href="https://testnet-explorer.hskchain.net/tx/0xdddf34239fb3d34d3c007e88f1cdd27805a9e38ca87106801e476ee44c37f6c1" target="_blank" rel="noreferrer">position exit · converged</a><span>0xdddf3423…f6c1</span></li>
-              <li><a href="https://testnet-explorer.hskchain.net/address/0x57a98e39635674edeb37a104fe16ff4a16751515" target="_blank" rel="noreferrer">session contract</a><span>0x57a9…1515</span></li>
-            </ul>
-            <p class="ev-note">The chain above on this page is modelled from the local session; these links are the real testnet transactions it was graded against.</p>
           </div>
         </div>
 
@@ -421,7 +412,26 @@
     <div class="chain-list" id="chainList">
       <span class="r-empty">No settled notes yet. Every fill and exit chains a receipt.</span>
     </div>
-    <p class="chain-foot">Modelled from this page's session. <a href="#evidence">Real testnet transactions →</a></p>
+    <p class="chain-foot">Modelled chain from this page — click a row for its full hash.</p>
+    <div class="chain-real">
+      <span class="c-sec">Settled on HSKChain Testnet · chain 133</span>
+      <a class="c-row real" href="https://testnet-explorer.hskchain.net/tx/0xb78d1a79f2d2fce7f9bd58065a3bf1c728c4b4d93be64a511d6ef86667715fd4" target="_blank" rel="noreferrer">
+        <span class="c-top"><b>note 7</b><span class="c-val">fill</span><span class="c-hash">0xb78d1a79 ↗</span></span>
+      </a>
+      <a class="c-row real" href="https://testnet-explorer.hskchain.net/tx/0xde8488857da7bcbfbfd3292a5732d7ebe90a45ac8870f49dad8c9710efddc6fe" target="_blank" rel="noreferrer">
+        <span class="c-top"><b>note 1</b><span class="c-val">fill</span><span class="c-hash">0xde848885 ↗</span></span>
+      </a>
+      <a class="c-row real" href="https://testnet-explorer.hskchain.net/tx/0x8047afc64de61c99661f6a54e1fe6c951b9964686ef77eca92e9ef77dda9cc3d" target="_blank" rel="noreferrer">
+        <span class="c-top"><b>note 2</b><span class="c-val">fill</span><span class="c-hash">0x8047afc6 ↗</span></span>
+      </a>
+      <a class="c-row real" href="https://testnet-explorer.hskchain.net/tx/0xdddf34239fb3d34d3c007e88f1cdd27805a9e38ca87106801e476ee44c37f6c1" target="_blank" rel="noreferrer">
+        <span class="c-top"><b>exit</b><span class="c-val">converged</span><span class="c-hash">0xdddf3423 ↗</span></span>
+      </a>
+      <a class="c-row real" href="https://testnet-explorer.hskchain.net/address/0x57a98e39635674edeb37a104fe16ff4a16751515" target="_blank" rel="noreferrer">
+        <span class="c-top"><b>session</b><span class="c-val">contract</span><span class="c-hash">0x57a9…1515 ↗</span></span>
+      </a>
+    </div>
+    <p class="chain-foot">The five rows above open real transactions on testnet 133.</p>
   </div>
 </div>
 <div class="pop" id="replyPop" hidden role="status" aria-live="polite">
