@@ -2,7 +2,46 @@
 
 An AI agent that trades the price gap between **HashKey Exchange** and **HSKSwap**, and refuses any fill that would not be profitable.
 
-Track 1 — AI Agent Trading · HSK Chain Horizon Hackathon, Seoul · HSK mainnet (chain ID 177).
+**HSK Chain Horizon Hackathon · Seoul · Track 1 — AI Agent Trading**
+
+| | |
+|---|---|
+| Submission repo | https://github.com/vi5hnuraj/Basis-hsk |
+| Demo video | _link added after recording_ |
+| Live deployment | HSKChain **Testnet, chain 133** — session `0x57a9…1515`, vault `0x7d8e…6125` |
+| Contracts | `BasisSession`, `BasisVault`, `ReferenceMarket` — 38 `forge test` cases passing |
+| Demo page | `basis/.deploy-clean` — no build step, `python3 serve.py 4190` |
+| Mainnet | config and deploy script ready; deployment follows demo-day selection (winner rule) |
+
+Full requirement-by-requirement mapping: **[SUBMISSION.md](SUBMISSION.md)**.
+
+---
+
+## Track 1 requirements, and where each one lives
+
+| The track asks for | Where it is in BASIS |
+|---|---|
+| An AI agent for automated trading on a DEX | `agent/agent.mjs` — reads both venues, decides, executes; `agent/keeper.mjs` plays the counterparty flow |
+| Monitor markets and on-chain data | HashKey Exchange public ticker (fair side) + pool `slot0` read from chain 133 every tick |
+| Spot arbitrage / spread opportunities in real time | basis between exchange mark and pool price, netted against pool fee, exchange fee, gas and slippage |
+| Execute orders autonomously | `execute()` / `closePosition()` signed by the agent wallet inside the session's policy |
+| Strict risk controls | on-chain: size cap, min edge, basis band, cooldown, drawdown, daily loss, expiry, oracle staleness |
+| Stop-loss rules | per-trade stop at 120 bps, permissionless `emergencyExit()` anyone can call |
+| Conversational interface, live positions and P&L | chat panel + answer popup (`PnL`, `position`, `accuracy`); CLI accepts the same sentences via `POLICY_TEXT` |
+| Adjust position size | “max 1 USDT per trade” → `maxTradeQuoteRaw` |
+| Adjust trade frequency | “cooldown 5s” → `cooldownSec` |
+| Adjust risk appetite | presets: conservative / balanced / aggressive (all four limits at once) |
+| Adjust target assets | “trade WBTC” / “trade ETH” / “back to WHSK” — queues until the open position closes |
+| Built on HSK Chain | contracts and every fill on chain 133, addresses below |
+
+---
+
+## What this does not claim
+
+- The dashboard's prices are **modelled** and labelled as such; the on-chain strip above it is read from chain 133.
+- On testnet the DEX leg is our own `ReferenceMarket` because HSKSwap has no testnet deployment. The exchange leg is HashKey's real public ticker.
+- No HashKey Exchange order is placed — the exchange side is a price reference, not an execution venue.
+- Mainnet (chain 177) is not deployed yet: it needs real HSK for gas and is required only if selected for Demo Day.
 
 ---
 
@@ -91,7 +130,9 @@ Every decision is appended to `decisions.jsonl`:
  "minOutRaw":"25060356347140684456"}
 ```
 
-In `--live` mode the agent verifies it is on chain 177, reads the pool reserves through `getReserves()`, and — with `PRIVATE_KEY` and `SESSION_ADDRESS` set — calls `execute()`. Without a key it prints `WOULD_TRADE` and stops. See `agent/.env.example`.
+In `--live` mode the agent checks it is on the chain named by `CHAIN_ID` (133 in the demo, 177 on
+mainnet), reads the pool reserves through `getReserves()`, and — with `PRIVATE_KEY` and
+`SESSION_ADDRESS` set — calls `execute()`. Without a key it prints `WOULD_TRADE` and stops. See `agent/.env.example`.
 
 ## Contracts
 
@@ -319,10 +360,10 @@ point it at the session with `setRoles(owner, operator, feeRecipient, session)`,
 ## Status — what is real and what is not
 
 Real and verified here: contract logic and **38 unit tests**, the agent decision loop (simulation and
-live), **a live deployment on HSKChain Testnet (chain 133) with a completed, graded trade cycle** (see
-above: +0.037653 test USDT, sworn 186 bps against 223 bps realised), a real exchange feed on the fair
-side (HashKey Exchange's own HSK/USDT ticker), and a site that reads that session's equity, notes and size budget straight from
-the testnet RPC. The HSKSwap router, factory, pool and token addresses in `config/addresses.json` are
+live), **a live deployment on HSKChain Testnet (chain 133) with two completed, graded trade cycles**
+(see above: **+0.074803 test USDT** on a 15.000000 start, 2 notes, 2 hits / 0 misses), a real exchange
+feed on the fair side (HashKey Exchange's own HSK/USDT ticker), and a site that reads that session's
+equity, notes and size budget straight from the testnet RPC. The HSKSwap router, factory, pool and token addresses in `config/addresses.json` are
 verified on chain 177, not copied from a doc — the testnet venue is ours because HSKSwap has none.
 
 Not done yet: no signed HashKey Exchange order access (the fair side is HashKey's public ticker; orders are not placed on the exchange leg),
@@ -345,7 +386,8 @@ together:
   high-water mark, and a shortfall index that haircuts every claim pro rata rather than letting the
   first claimant drain the pool.
 
-All of it is implemented in BASIS's own contracts, which are tested against the live `WHSK/USDT` pool
-state on HSK Chain Mainnet (chain ID 177) — the pool, router and factory addresses above were read from
-the chain itself. The deployed mainnet addresses appear in the footer once the deploy transaction
-confirms. The dashboard's prices are simulated and labelled as such; nothing on the page touches the chain.
+All of it is implemented in BASIS's own contracts and deployed on HSKChain Testnet (chain 133), where
+every fill, receipt and grading step is a real transaction. The mainnet pool, router and factory
+addresses in `config/addresses.json` were read from chain 177 itself, so the same policy runs there
+unchanged once the session is deployed. The dashboard's prices are simulated and labelled as such;
+nothing on the page touches the chain.
