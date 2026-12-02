@@ -420,9 +420,9 @@ function renderReceipts() {
     return;
   }
   list.innerHTML = S.receipts.map((r, i) => `${i ? '<span class="r-arrow">←</span>' : ''}
-    <span class="r-chip ${r.kind === 'stop' ? 'stop' : r.missed ? 'miss' : 'hit'}" title="note #${r.noteId} · ${r.kind} · previous ${r.prev}">
+    <button type="button" class="r-chip ${r.kind === 'stop' ? 'stop' : r.missed ? 'miss' : 'hit'}" data-seq="${r.seq}" title="note #${r.noteId} · ${r.kind} · click for the full hash">
       <b>#${r.seq}</b> ${r.kind === 'stop' ? 'STOP' : r.realisedBps + ' bps'} · ${r.h.slice(0, 10)}
-    </span>`).join('');
+    </button>`).join('');
 }
 
 function renderLog() {
@@ -969,6 +969,22 @@ function init() {
   $('evidenceBtn').addEventListener('click', downloadEvidence);
   $('evidenceBtn2').addEventListener('click', downloadEvidence);
   $('logFilter').addEventListener('change', renderLog);
+
+  const receiptList = $('receiptList');
+  if (receiptList) {
+    receiptList.addEventListener('click', (e) => {
+      const chip = e.target.closest('.r-chip');
+      if (!chip) return;
+      const r = S.receipts.find((x) => String(x.seq) === chip.dataset.seq);
+      if (!r) return;
+      const kind = r.kind === 'stop' ? 'emergency exit' : r.kind === 'exit' ? 'position exit' : 'fill';
+      setReply(`<b>Receipt #${r.seq}</b> · note #${r.noteId} · ${kind}<br>` +
+        `<span class="muted">hash</span> <code>${r.h}</code><br>` +
+        `<span class="muted">previous</span> <code>${r.prev}</code><br>` +
+        `outcome ${r.realisedBps} bps · prediction ${r.missed ? 'missed' : 'held'}<br>` +
+        `<span class="muted">Edit any field here and the head hash changes — the chain no longer matches.</span>`);
+    });
+  }
 
   $('commandForm').addEventListener('submit', (e) => {
     e.preventDefault();

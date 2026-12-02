@@ -214,7 +214,9 @@ textarea:focus{border-color:#3a3a44}
 .r-head .g-key{margin:0}
 .r-hash{font-family:var(--mono);font-size:11px;color:var(--ink);background:#0f1215;border:1px solid var(--line);border-radius:6px;padding:3px 8px;letter-spacing:.02em}
 .r-list{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.r-chip{font-family:var(--mono);font-size:10.5px;border:1px solid var(--line);border-radius:6px;padding:5px 8px;background:#0f1215;color:var(--dim);display:flex;gap:8px;align-items:center}
+.r-chip{font:inherit;font-family:var(--mono);font-size:10.5px;border:1px solid var(--line);border-radius:6px;padding:5px 8px;background:#0f1215;color:var(--dim);display:flex;gap:8px;align-items:center;cursor:pointer;transition:border-color .15s,background .15s}
+.r-chip:hover{border-color:#39424c;background:#141a1f}
+.r-chip:focus-visible{outline:2px solid #6aa9ff;outline-offset:2px}
 .r-chip b{color:var(--ink);font-weight:560}
 .r-chip.hit{border-color:#22331f}
 .r-chip.miss{border-color:#3a201d}
