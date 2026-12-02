@@ -1,0 +1,38 @@
+# BASIS
+
+> Autonomous AI arbitrage agent for HSK Chain: it prices HSK on HashKey Exchange against the on-chain
+> WHSK/USDT pool, subtracts every cost, and trades only when the remaining edge is positive — inside
+> on-chain guardrails it cannot widen, with hash-chained receipts for every settled decision.
+
+Track 1 (AI Agent Trading), HSK Chain Horizon Hackathon, Seoul.
+
+## Facts
+
+- Live deployment: HSKChain testnet, chain 133. Session `0x57a98e39635674edeb37a104fe16ff4a16751515`, vault `0x7d8e0318564cd9abf907b942f7df5378433a6125`.
+- Two graded cycles: 15.000000 → 15.074803 test USDT, 2 sworn notes, 2 hits / 0 misses.
+- Tests: 38 Foundry cases passing (`forge test`).
+- Run the demo: `python3 serve.py 4190` → http://127.0.0.1:4190
+
+## Docs
+
+- [AGENTS.md](AGENTS.md): machine-readable summary, requirement→evidence table, addresses, transaction hashes.
+- [criteria.json](criteria.json): each Track 1 requirement as structured JSON with its evidence.
+- [SUBMISSION.md](SUBMISSION.md): judge-facing submission document with links to the real transactions.
+- [README.md](README.md): full technical description — contracts, policy limits, position lifecycle, deploy steps.
+- [TEAMMATE_GUIDE.md](TEAMMATE_GUIDE.md): plain-English walkthrough of the product and the code.
+
+## Contracts
+
+- [BasisSession.sol](contracts/src/BasisSession.sol): size cap, minimum edge, basis band, cooldown, drawdown, daily loss, expiry, oracle sanity, permissionless stop.
+- [BasisVault.sol](contracts/src/BasisVault.sol): shares, 20% fee above the high-water mark, 0.5% exit fee, epoch withdrawals, pro-rata shortfall index.
+- [ReferenceMarket.sol](contracts/src/ReferenceMarket.sol): testnet DEX venue, because HSKSwap has no testnet deployment.
+
+## Agent
+
+- [agent.mjs](agent/agent.mjs): fair price → pool price → edge → `swear()` → `execute()` or decline.
+- [keeper.mjs](agent/keeper.mjs): rebalances the reference pool toward the exchange price.
+
+## Optional
+
+- [config/addresses.json](config/addresses.json): verified mainnet (177) token, router, factory and pool addresses.
+- [agent/.env.example](agent/.env.example): every setting, no values. The real `.env` is gitignored.

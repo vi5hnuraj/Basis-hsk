@@ -1,0 +1,210 @@
+{
+  "project": "BASIS",
+  "summary": "Autonomous arbitrage agent for HSK Chain: prices HSK on HashKey Exchange against the on-chain WHSK/USDT pool, subtracts all costs, and trades only when the remaining edge is positive, inside on-chain guardrails the agent cannot widen.",
+  "hackathon": "HSK Chain Horizon Hackathon, Seoul",
+  "track": 1,
+  "track_name": "AI Agent Trading",
+  "repository": "https://github.com/vi5hnuraj/Basis-hsk",
+  "demo": {
+    "command": "python3 serve.py 4190",
+    "url": "http://127.0.0.1:4190",
+    "video": null
+  },
+  "network": {
+    "name": "HSKChain Testnet",
+    "chain_id": 133,
+    "rpc": "https://testnet.hsk.xyz",
+    "explorer": "https://testnet-explorer.hskchain.net",
+    "mainnet": {
+      "chain_id": 177,
+      "deployed": false,
+      "reason": "requires real HSK for gas; deployment follows demo-day selection"
+    }
+  },
+  "contracts": {
+    "BasisSession": "0x57a98e39635674edeb37a104fe16ff4a16751515",
+    "BasisVault": "0x7d8e0318564cd9abf907b942f7df5378433a6125",
+    "ReferencePool": "0x0d8692e26f6545bf447c85229a51cd7ba5317e9a",
+    "Router": "0xe13bd69fa33deaa570f61f16b74c7eb93f9da2f7",
+    "Factory": "0x16becff0569be7f5b62caf8f438b1a8802383c39",
+    "TestUSDT": "0xec559f4fec720c9eeaa57b61e9b696020e2ddf2b",
+    "TestWHSK": "0x31a9d9d2837b2bb31624712c76b4d2ae263e3d81"
+  },
+  "transactions": [
+    { "label": "fill, note 7", "hash": "0xb78d1a79f2d2fce7f9bd58065a3bf1c728c4b4d93be64a511d6ef86667715fd4" },
+    { "label": "fill, note 1", "hash": "0xde8488857da7bcbfbfd3292a5732d7ebe90a45ac8870f49dad8c9710efddc6fe" },
+    { "label": "fill, note 2", "hash": "0x8047afc64de61c99661f6a54e1fe6c951b9964686ef77eca92e9ef77dda9cc3d" },
+    { "label": "position exit (converged)", "hash": "0xdddf34239fb3d34d3c007e88f1cdd27805a9e38ca87106801e476ee44c37f6c1" }
+  ],
+  "results": {
+    "cycles_completed": 2,
+    "start_equity": 15.0,
+    "end_equity": 15.074803,
+    "sworn_notes": 2,
+    "hits": 2,
+    "misses": 0,
+    "inventory": "flat",
+    "unit": "test USDT"
+  },
+  "tests": { "framework": "forge", "passing": 38, "failing": 0 },
+  "requirements": [
+    {
+      "id": "agent_trading_on_dex",
+      "requirement": "Build an AI agent for automated trading on a decentralized exchange such as HSKSwap.",
+      "status": "met",
+      "evidence": {
+        "files": ["agent/agent.mjs", "contracts/src/BasisSession.sol"],
+        "detail": "The agent signs its own trades through the session; the demo and the CLI run the same policy language."
+      }
+    },
+    {
+      "id": "monitor_markets",
+      "requirement": "The agent should monitor markets.",
+      "status": "met",
+      "evidence": {
+        "files": ["agent/agent.mjs", "serve.py"],
+        "external": "https://api-glb.hashkey.com/quote/v1/ticker/price?symbol=HSKUSDT",
+        "detail": "HashKey Exchange's public HSK/USDT ticker is polled each tick; the browser reads it through a same-origin proxy."
+      }
+    },
+    {
+      "id": "analyse_onchain_data",
+      "requirement": "Analyse on-chain data.",
+      "status": "met",
+      "evidence": {
+        "files": ["agent/agent.mjs"],
+        "detail": "Pool price and reserves are read from chain 133 every tick, together with session policy, equity and sworn-note state."
+      }
+    },
+    {
+      "id": "identify_signals",
+      "requirement": "Identify signals and spot arbitrage and spread opportunities in real time.",
+      "status": "met",
+      "evidence": {
+        "files": ["agent/agent.mjs", "contracts/src/BasisSession.sol"],
+        "detail": "Basis in bps between the two venues, netted against pool fee, exchange fee, gas and a slippage buffer; 110-450 bps gaps were observed and traded on testnet."
+      }
+    },
+    {
+      "id": "execute_autonomously",
+      "requirement": "Execute orders autonomously.",
+      "status": "met",
+      "evidence": {
+        "files": ["agent/agent.mjs", "contracts/src/BasisSession.sol"],
+        "transactions": ["0xb78d1a79f2d2fce7f9bd58065a3bf1c728c4b4d93be64a511d6ef86667715fd4", "0xde8488857da7bcbfbfd3292a5732d7ebe90a45ac8870f49dad8c9710efddc6fe"],
+        "detail": "swear() commits the prediction and execute() settles the fill with no human step; closePosition() exits."
+      }
+    },
+    {
+      "id": "sustained_profitability",
+      "requirement": "Aim for sustained profitability.",
+      "status": "met",
+      "evidence": {
+        "files": ["README.md"],
+        "detail": "Two graded cycles, 15.000000 to 15.074803 test USDT (+50 bps on capital), 2 hits / 0 misses; the contract refuses any fill whose guaranteed output does not beat fair value by minEdgeBps."
+      }
+    },
+    {
+      "id": "risk_controls",
+      "requirement": "Strict risk controls.",
+      "status": "met",
+      "evidence": {
+        "files": ["contracts/src/BasisSession.sol"],
+        "detail": "On-chain and per trade: maxTradeQuoteRaw, minEdgeBps, maxBasisBps, cooldownSec, maxDrawdownBps, dailyLossLimitBps, fairMaxAgeSec, maxFairDeviationBps, validUntil."
+      }
+    },
+    {
+      "id": "stop_loss",
+      "requirement": "Stop-loss rules.",
+      "status": "met",
+      "evidence": {
+        "files": ["contracts/src/BasisSession.sol"],
+        "detail": "A 120 bps move against the entry closes the position; emergencyExit() is permissionless, so any address can force the exit when the pool breaks the stop distance."
+      }
+    },
+    {
+      "id": "conversational_interface",
+      "requirement": "A conversational interface should let users adjust settings and see state.",
+      "status": "met",
+      "evidence": {
+        "files": ["index.html", "app.js", "agent/agent.mjs"],
+        "detail": "Chat panel with typed commands and question chips; the CLI accepts the same sentences through POLICY_TEXT."
+      }
+    },
+    {
+      "id": "positions_and_pnl",
+      "requirement": "See positions and profit and loss in real time.",
+      "status": "met",
+      "evidence": {
+        "files": ["app.js", "index.html"],
+        "detail": "PnL, position and sworn-accuracy answers are computed from the deployed session's live state, shown in a popup."
+      }
+    },
+    {
+      "id": "adjust_position_size",
+      "requirement": "Adjust position size.",
+      "status": "met",
+      "evidence": {
+        "files": ["app.js", "agent/agent.mjs"],
+        "command": "max 1 USDT per trade",
+        "contract_field": "maxTradeQuoteRaw"
+      }
+    },
+    {
+      "id": "adjust_trade_frequency",
+      "requirement": "Adjust trade frequency.",
+      "status": "met",
+      "evidence": {
+        "files": ["app.js", "agent/agent.mjs"],
+        "command": "cooldown 5s",
+        "contract_field": "cooldownSec"
+      }
+    },
+    {
+      "id": "adjust_risk_appetite",
+      "requirement": "Adjust risk appetite.",
+      "status": "met",
+      "evidence": {
+        "files": ["app.js", "index.html"],
+        "detail": "Three presets (conservative, balanced, aggressive) set all four limits together; typing a single limit changes only that one."
+      }
+    },
+    {
+      "id": "adjust_target_assets",
+      "requirement": "Adjust target assets.",
+      "status": "met",
+      "evidence": {
+        "files": ["app.js", "agent/agent.mjs"],
+        "pairs": ["WHSK/USDT", "WETH/USDT", "WBTC/USDT"],
+        "detail": "A market switch while a position is open is queued and applied when that position closes."
+      }
+    },
+    {
+      "id": "built_on_hsk_chain",
+      "requirement": "Build on HSK Chain.",
+      "status": "met",
+      "evidence": {
+        "chain_id": 133,
+        "detail": "Contracts and every recorded fill are on chain 133; the mainnet (177) config is verified and deployment follows demo-day selection."
+      }
+    },
+    {
+      "id": "demo_video_and_git",
+      "requirement": "Provide a demo video and a Git link.",
+      "status": "partial",
+      "evidence": {
+        "repository": "https://github.com/vi5hnuraj/Basis-hsk",
+        "video": null,
+        "detail": "Repository is public and complete; the demo video link is added on upload."
+      }
+    }
+  ],
+  "limitations": [
+    "The testnet DEX leg is this repository's ReferenceMarket because HSKSwap has no testnet deployment; the exchange leg is HashKey's real public ticker.",
+    "No order is placed on HashKey Exchange; the exchange side is a price reference, not an execution venue.",
+    "The browser dashboard's prices are modelled and labelled SANDBOX; the on-chain strip beside it reads chain 133.",
+    "Mainnet (177) is not deployed yet: it needs real HSK for gas and is required only if selected for Demo Day.",
+    "Vault NAV is operator-reported with bounded per-report deltas; shares are non-transferable because NAV is not trustless."
+  ],
+  "originality": "All contracts, the agent loop, keeper, page and copy were written for this submission. No vendored code."
+}

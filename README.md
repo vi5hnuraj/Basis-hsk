@@ -13,7 +13,7 @@ An AI agent that trades the price gap between **HashKey Exchange** and **HSKSwap
 | Demo page | `basis/.deploy-clean` — no build step, `python3 serve.py 4190` |
 | Mainnet | config and deploy script ready; deployment follows demo-day selection (winner rule) |
 
-Full requirement-by-requirement mapping: **[SUBMISSION.md](SUBMISSION.md)**.
+Full requirement-by-requirement mapping: **[SUBMISSION.md](SUBMISSION.md)** · machine-readable: **[AGENTS.md](AGENTS.md)**, **[criteria.json](criteria.json)**, **[llms.txt](llms.txt)**.
 
 ---
 
