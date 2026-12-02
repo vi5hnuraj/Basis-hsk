@@ -36,6 +36,51 @@ Full requirement-by-requirement mapping: **[SUBMISSION.md](SUBMISSION.md)** · m
 
 ---
 
+## What we built
+
+Twenty-nine features, all implemented here — 15 on-chain guarantees, 6 agent behaviours and 8 things
+the page can do. Nothing on this list needs a trusted operator to hold.
+
+### 15 on-chain guarantees — `BasisSession.sol` · `BasisVault.sol`
+
+1. The vault is a separate contract from the trading session, so depositor capital is never held by the agent.
+2. Shares are non-transferable (`transfer()` returns false, and there is no approve/transferFrom), and a loss is shared through the shortfall index instead of being won by whoever claims first.
+3. Withdrawals are queued per epoch (`requestWithdrawal` → `settleEpoch` → `claim`), so a large exit cannot pull liquidity out mid-trade.
+4. NAV is operator-reported but bounded per report by `maxUpdateDeltaBps` and rate limited by `minUpdateInterval`.
+5. The performance fee is 20% (`PERFORMANCE_FEE_BPS = 2000`) and only on profit above the high-water mark; the exit fee is 0.5% (`WITHDRAWAL_FEE_BPS = 50`), charged once.
+6. There is no proxy and no upgrade path — the contracts cannot be swapped underneath a depositor.
+7. Every fill carries an on-chain profit floor (`minOutRaw`): the router reverts if the pool cannot deliver it, and the contract independently requires that output to beat fair value by `minEdgeBps`.
+8. A hard per-trade size cap (`maxTradeQuoteRaw`) and a basis band (`maxBasisBps`) that treats an impossible price as a bad feed.
+9. `cooldownSec` enforces a minimum gap between fills.
+10. A daily loss limit locks trading for the UTC day; `pokeDayLock(fairPrice)` makes that lock survive even when the trade that revealed it reverts.
+11. Equity below `start × (1 − maxDrawdownBps)` halts the session on its own.
+12. `validUntil` ends the session, and `fairMaxAgeSec` / `maxFairDeviationBps` refuse a stale or jumping reference price.
+13. `swear()` stores direction, expected edge and fair price before the swap exists; `_settleNote()` grades the fill on chain.
+14. `sizeBps` throttles the next trade: a miss halves the budget, a hit restores a quarter of it, floored at 10% of the policy cap.
+15. `emergencyExit()` is permissionless — any address can force the stop once the pool breaks `stopBps` — and `receiptHead`/`receipt[]` hash-chain every settled decision with keccak256.
+
+### 6 agent behaviours — `agent/agent.mjs`
+
+16. Watches both venues every tick: HashKey Exchange's public HSK/USDT ticker and the pool price read from chain 133.
+17. Nets the gap against pool fee, exchange fee, gas and a slippage buffer, and declines when what is left is not positive.
+18. Runs the whole lifecycle without a human step: detect → `swear()` → fill → hold → exit.
+19. Exits are risk-reducing: the closing sell needs a slippage floor but no edge requirement, so the entry floor can never trap a losing position.
+20. Adopts an open position from the chain on restart instead of assuming it is flat.
+21. Three deterministic exits: converged (basis back inside `EXIT_BAND_BPS`, 8), stop (`STOP_BPS`, 120 against entry), timeout (`MAX_HOLD_SEC`, 900).
+
+### 8 things the page does — `index.html` · `app.js`
+
+22. The on-chain strip reads the deployed session — equity, sworn notes, hit/miss ratio, active size cap — and links straight to the explorer.
+23. The execution log filters by ALL / FILLED / STOPPED / REVERTED, and each row shows the gross gap rather than netting on fills.
+24. The receipt chain collapses to its head and opens as a popup: every receipt expands to its full hash and its previous link, with the real settled testnet transactions at the bottom.
+25. One click downloads the evidence JSON — network, contract addresses, policy, decisions and the four transaction hashes — so nothing has to be taken on trust.
+26. The chat adjusts size, cooldown, risk appetite and target asset, and answers open in a fixed popup so the page never reflows under a retake.
+27. A market switch while a position is open is queued and applied when that position closes.
+28. The sandbox is seeded, so every reload replays the same run (`?seed=n` for another), with Pause/Resume and a simulated −250 bps crash that ends in STOPPED → HALTED → Resume.
+29. An illustrative vault calculator: deposit → gross basis → protocol fee → your net.
+
+38 `forge test` cases cover the on-chain half of this list (24 session, 14 vault).
+
 ## What this does not claim
 
 - The dashboard's prices are **modelled** and labelled as such; the on-chain strip above it is read from chain 133.

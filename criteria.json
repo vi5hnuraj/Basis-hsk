@@ -31,10 +31,22 @@
     "TestWHSK": "0x31a9d9d2837b2bb31624712c76b4d2ae263e3d81"
   },
   "transactions": [
-    { "label": "fill, note 7", "hash": "0xb78d1a79f2d2fce7f9bd58065a3bf1c728c4b4d93be64a511d6ef86667715fd4" },
-    { "label": "fill, note 1", "hash": "0xde8488857da7bcbfbfd3292a5732d7ebe90a45ac8870f49dad8c9710efddc6fe" },
-    { "label": "fill, note 2", "hash": "0x8047afc64de61c99661f6a54e1fe6c951b9964686ef77eca92e9ef77dda9cc3d" },
-    { "label": "position exit (converged)", "hash": "0xdddf34239fb3d34d3c007e88f1cdd27805a9e38ca87106801e476ee44c37f6c1" }
+    {
+      "label": "fill, note 7",
+      "hash": "0xb78d1a79f2d2fce7f9bd58065a3bf1c728c4b4d93be64a511d6ef86667715fd4"
+    },
+    {
+      "label": "fill, note 1",
+      "hash": "0xde8488857da7bcbfbfd3292a5732d7ebe90a45ac8870f49dad8c9710efddc6fe"
+    },
+    {
+      "label": "fill, note 2",
+      "hash": "0x8047afc64de61c99661f6a54e1fe6c951b9964686ef77eca92e9ef77dda9cc3d"
+    },
+    {
+      "label": "position exit (converged)",
+      "hash": "0xdddf34239fb3d34d3c007e88f1cdd27805a9e38ca87106801e476ee44c37f6c1"
+    }
   ],
   "results": {
     "cycles_completed": 2,
@@ -46,14 +58,21 @@
     "inventory": "flat",
     "unit": "test USDT"
   },
-  "tests": { "framework": "forge", "passing": 38, "failing": 0 },
+  "tests": {
+    "framework": "forge",
+    "passing": 38,
+    "failing": 0
+  },
   "requirements": [
     {
       "id": "agent_trading_on_dex",
       "requirement": "Build an AI agent for automated trading on a decentralized exchange such as HSKSwap.",
       "status": "met",
       "evidence": {
-        "files": ["agent/agent.mjs", "contracts/src/BasisSession.sol"],
+        "files": [
+          "agent/agent.mjs",
+          "contracts/src/BasisSession.sol"
+        ],
         "detail": "The agent signs its own trades through the session; the demo and the CLI run the same policy language."
       }
     },
@@ -62,7 +81,10 @@
       "requirement": "The agent should monitor markets.",
       "status": "met",
       "evidence": {
-        "files": ["agent/agent.mjs", "serve.py"],
+        "files": [
+          "agent/agent.mjs",
+          "serve.py"
+        ],
         "external": "https://api-glb.hashkey.com/quote/v1/ticker/price?symbol=HSKUSDT",
         "detail": "HashKey Exchange's public HSK/USDT ticker is polled each tick; the browser reads it through a same-origin proxy."
       }
@@ -72,7 +94,9 @@
       "requirement": "Analyse on-chain data.",
       "status": "met",
       "evidence": {
-        "files": ["agent/agent.mjs"],
+        "files": [
+          "agent/agent.mjs"
+        ],
         "detail": "Pool price and reserves are read from chain 133 every tick, together with session policy, equity and sworn-note state."
       }
     },
@@ -81,7 +105,10 @@
       "requirement": "Identify signals and spot arbitrage and spread opportunities in real time.",
       "status": "met",
       "evidence": {
-        "files": ["agent/agent.mjs", "contracts/src/BasisSession.sol"],
+        "files": [
+          "agent/agent.mjs",
+          "contracts/src/BasisSession.sol"
+        ],
         "detail": "Basis in bps between the two venues, netted against pool fee, exchange fee, gas and a slippage buffer; 110-450 bps gaps were observed and traded on testnet."
       }
     },
@@ -90,8 +117,14 @@
       "requirement": "Execute orders autonomously.",
       "status": "met",
       "evidence": {
-        "files": ["agent/agent.mjs", "contracts/src/BasisSession.sol"],
-        "transactions": ["0xb78d1a79f2d2fce7f9bd58065a3bf1c728c4b4d93be64a511d6ef86667715fd4", "0xde8488857da7bcbfbfd3292a5732d7ebe90a45ac8870f49dad8c9710efddc6fe"],
+        "files": [
+          "agent/agent.mjs",
+          "contracts/src/BasisSession.sol"
+        ],
+        "transactions": [
+          "0xb78d1a79f2d2fce7f9bd58065a3bf1c728c4b4d93be64a511d6ef86667715fd4",
+          "0xde8488857da7bcbfbfd3292a5732d7ebe90a45ac8870f49dad8c9710efddc6fe"
+        ],
         "detail": "swear() commits the prediction and execute() settles the fill with no human step; closePosition() exits."
       }
     },
@@ -100,7 +133,9 @@
       "requirement": "Aim for sustained profitability.",
       "status": "met",
       "evidence": {
-        "files": ["README.md"],
+        "files": [
+          "README.md"
+        ],
         "detail": "Two graded cycles, 15.000000 to 15.074803 test USDT (+50 bps on capital), 2 hits / 0 misses; the contract refuses any fill whose guaranteed output does not beat fair value by minEdgeBps."
       }
     },
@@ -109,7 +144,9 @@
       "requirement": "Strict risk controls.",
       "status": "met",
       "evidence": {
-        "files": ["contracts/src/BasisSession.sol"],
+        "files": [
+          "contracts/src/BasisSession.sol"
+        ],
         "detail": "On-chain and per trade: maxTradeQuoteRaw, minEdgeBps, maxBasisBps, cooldownSec, maxDrawdownBps, dailyLossLimitBps, fairMaxAgeSec, maxFairDeviationBps, validUntil."
       }
     },
@@ -118,7 +155,9 @@
       "requirement": "Stop-loss rules.",
       "status": "met",
       "evidence": {
-        "files": ["contracts/src/BasisSession.sol"],
+        "files": [
+          "contracts/src/BasisSession.sol"
+        ],
         "detail": "A 120 bps move against the entry closes the position; emergencyExit() is permissionless, so any address can force the exit when the pool breaks the stop distance."
       }
     },
@@ -127,7 +166,11 @@
       "requirement": "A conversational interface should let users adjust settings and see state.",
       "status": "met",
       "evidence": {
-        "files": ["index.html", "app.js", "agent/agent.mjs"],
+        "files": [
+          "index.html",
+          "app.js",
+          "agent/agent.mjs"
+        ],
         "detail": "Chat panel with typed commands and question chips; the CLI accepts the same sentences through POLICY_TEXT."
       }
     },
@@ -136,7 +179,10 @@
       "requirement": "See positions and profit and loss in real time.",
       "status": "met",
       "evidence": {
-        "files": ["app.js", "index.html"],
+        "files": [
+          "app.js",
+          "index.html"
+        ],
         "detail": "PnL, position and sworn-accuracy answers are computed from the deployed session's live state, shown in a popup."
       }
     },
@@ -145,7 +191,10 @@
       "requirement": "Adjust position size.",
       "status": "met",
       "evidence": {
-        "files": ["app.js", "agent/agent.mjs"],
+        "files": [
+          "app.js",
+          "agent/agent.mjs"
+        ],
         "command": "max 1 USDT per trade",
         "contract_field": "maxTradeQuoteRaw"
       }
@@ -155,7 +204,10 @@
       "requirement": "Adjust trade frequency.",
       "status": "met",
       "evidence": {
-        "files": ["app.js", "agent/agent.mjs"],
+        "files": [
+          "app.js",
+          "agent/agent.mjs"
+        ],
         "command": "cooldown 5s",
         "contract_field": "cooldownSec"
       }
@@ -165,7 +217,10 @@
       "requirement": "Adjust risk appetite.",
       "status": "met",
       "evidence": {
-        "files": ["app.js", "index.html"],
+        "files": [
+          "app.js",
+          "index.html"
+        ],
         "detail": "Three presets (conservative, balanced, aggressive) set all four limits together; typing a single limit changes only that one."
       }
     },
@@ -174,8 +229,15 @@
       "requirement": "Adjust target assets.",
       "status": "met",
       "evidence": {
-        "files": ["app.js", "agent/agent.mjs"],
-        "pairs": ["WHSK/USDT", "WETH/USDT", "WBTC/USDT"],
+        "files": [
+          "app.js",
+          "agent/agent.mjs"
+        ],
+        "pairs": [
+          "WHSK/USDT",
+          "WETH/USDT",
+          "WBTC/USDT"
+        ],
         "detail": "A market switch while a position is open is queued and applied when that position closes."
       }
     },
@@ -206,5 +268,272 @@
     "Mainnet (177) is not deployed yet: it needs real HSK for gas and is required only if selected for Demo Day.",
     "Vault NAV is operator-reported with bounded per-report deltas; shares are non-transferable because NAV is not trustless."
   ],
-  "originality": "All contracts, the agent loop, keeper, page and copy were written for this submission. No vendored code."
+  "originality": "All contracts, the agent loop, keeper, page and copy were written for this submission. No vendored code.",
+  "features": {
+    "count": 29,
+    "note": "Every item is implemented in this repository; contract line references are in README.md under 'What we built'.",
+    "items": [
+      {
+        "id": 1,
+        "category": "contract",
+        "feature": "Vault isolated from the trading session",
+        "evidence": [
+          "contracts/src/BasisVault.sol"
+        ],
+        "detail": "Depositor capital is never held by the agent."
+      },
+      {
+        "id": 2,
+        "category": "contract",
+        "feature": "Non-transferable shares and a pro-rata shortfall index",
+        "evidence": [
+          "contracts/src/BasisVault.sol"
+        ],
+        "detail": "transfer() returns false; a reported loss haircuts every claim through shortfallIndexWad instead of rewarding the first claimant."
+      },
+      {
+        "id": 3,
+        "category": "contract",
+        "feature": "Epoch withdrawals: requestWithdrawal, settleEpoch, claim",
+        "evidence": [
+          "contracts/src/BasisVault.sol"
+        ],
+        "detail": "A large exit cannot pull liquidity mid-trade."
+      },
+      {
+        "id": 4,
+        "category": "contract",
+        "feature": "Bounded, rate-limited NAV reporting",
+        "evidence": [
+          "contracts/src/BasisVault.sol"
+        ],
+        "detail": "reportNav is capped by maxUpdateDeltaBps and minUpdateInterval."
+      },
+      {
+        "id": 5,
+        "category": "contract",
+        "feature": "20% high-water-mark performance fee and 0.5% exit fee",
+        "evidence": [
+          "contracts/src/BasisVault.sol"
+        ],
+        "detail": "PERFORMANCE_FEE_BPS = 2000, WITHDRAWAL_FEE_BPS = 50."
+      },
+      {
+        "id": 6,
+        "category": "contract",
+        "feature": "No proxy, no upgrade path",
+        "evidence": [
+          "contracts/src/BasisSession.sol"
+        ],
+        "detail": "Plain contracts; nothing can be swapped under a depositor."
+      },
+      {
+        "id": 7,
+        "category": "contract",
+        "feature": "On-chain profit floor per fill",
+        "evidence": [
+          "contracts/src/BasisSession.sol"
+        ],
+        "detail": "minOutRaw reverts rather than filling at a loss, and must beat fair value by minEdgeBps."
+      },
+      {
+        "id": 8,
+        "category": "contract",
+        "feature": "Hard size cap and basis band",
+        "evidence": [
+          "contracts/src/BasisSession.sol"
+        ],
+        "detail": "maxTradeQuoteRaw and maxBasisBps."
+      },
+      {
+        "id": 9,
+        "category": "contract",
+        "feature": "Cooldown between fills",
+        "evidence": [
+          "contracts/src/BasisSession.sol"
+        ],
+        "detail": "cooldownSec."
+      },
+      {
+        "id": 10,
+        "category": "contract",
+        "feature": "Daily loss lock that survives a reverted trade",
+        "evidence": [
+          "contracts/src/BasisSession.sol"
+        ],
+        "detail": "dailyLossLimitBps plus pokeDayLock(fairPrice)."
+      },
+      {
+        "id": 11,
+        "category": "contract",
+        "feature": "Drawdown auto-halt",
+        "evidence": [
+          "contracts/src/BasisSession.sol"
+        ],
+        "detail": "maxDrawdownBps against the session start."
+      },
+      {
+        "id": 12,
+        "category": "contract",
+        "feature": "Session expiry and oracle sanity checks",
+        "evidence": [
+          "contracts/src/BasisSession.sol"
+        ],
+        "detail": "validUntil, fairMaxAgeSec, maxFairDeviationBps."
+      },
+      {
+        "id": 13,
+        "category": "contract",
+        "feature": "Pre-trade sworn predictions, graded on chain",
+        "evidence": [
+          "contracts/src/BasisSession.sol"
+        ],
+        "detail": "swear() before the swap, _settleNote() after it."
+      },
+      {
+        "id": 14,
+        "category": "contract",
+        "feature": "Size throttling from demonstrated accuracy",
+        "evidence": [
+          "contracts/src/BasisSession.sol"
+        ],
+        "detail": "sizeBps halves on a miss and restores a quarter on a hit, floored at 10%."
+      },
+      {
+        "id": 15,
+        "category": "contract",
+        "feature": "Permissionless emergency exit and keccak256 receipt chain",
+        "evidence": [
+          "contracts/src/BasisSession.sol"
+        ],
+        "detail": "emergencyExit() is callable by any address; receiptHead chains every settled decision."
+      },
+      {
+        "id": 16,
+        "category": "agent",
+        "feature": "Cross-venue price monitoring every tick",
+        "evidence": [
+          "agent/agent.mjs"
+        ],
+        "detail": "HashKey Exchange public HSK/USDT ticker against the pool price on chain 133."
+      },
+      {
+        "id": 17,
+        "category": "agent",
+        "feature": "Net-edge filtering",
+        "evidence": [
+          "agent/agent.mjs"
+        ],
+        "detail": "Gap minus pool fee, exchange fee, gas and slippage buffer; declines when not positive."
+      },
+      {
+        "id": 18,
+        "category": "agent",
+        "feature": "Full autonomous lifecycle",
+        "evidence": [
+          "agent/agent.mjs"
+        ],
+        "detail": "detect, swear, fill, hold, exit with no human step."
+      },
+      {
+        "id": 19,
+        "category": "agent",
+        "feature": "Risk-reducing exit",
+        "evidence": [
+          "agent/agent.mjs"
+        ],
+        "detail": "The closing sell needs a slippage floor but no edge requirement."
+      },
+      {
+        "id": 20,
+        "category": "agent",
+        "feature": "Position adopt-on-restart",
+        "evidence": [
+          "agent/agent.mjs"
+        ],
+        "detail": "Reads inventory from the session instead of assuming flat."
+      },
+      {
+        "id": 21,
+        "category": "agent",
+        "feature": "Three deterministic exits: converged, stop, timeout",
+        "evidence": [
+          "agent/agent.mjs"
+        ],
+        "detail": "EXIT_BAND_BPS 8, STOP_BPS 120, MAX_HOLD_SEC 900."
+      },
+      {
+        "id": 22,
+        "category": "ui",
+        "feature": "Live on-chain session strip with explorer links",
+        "evidence": [
+          "index.html"
+        ],
+        "detail": "Equity, sworn notes, hit/miss ratio and active size cap read from chain 133."
+      },
+      {
+        "id": 23,
+        "category": "ui",
+        "feature": "Execution log filters with gross gap per row",
+        "evidence": [
+          "app.js"
+        ],
+        "detail": "ALL / FILLED / STOPPED / REVERTED; gross is shown on fills instead of net."
+      },
+      {
+        "id": 24,
+        "category": "ui",
+        "feature": "Clickable receipt chain popup",
+        "evidence": [
+          "app.js"
+        ],
+        "detail": "Head hash, expandable receipts with previous links, and the real settled transactions."
+      },
+      {
+        "id": 25,
+        "category": "ui",
+        "feature": "One-click evidence JSON download",
+        "evidence": [
+          "app.js"
+        ],
+        "detail": "Network, contract addresses, policy, decisions and four transaction hashes."
+      },
+      {
+        "id": 26,
+        "category": "ui",
+        "feature": "Conversational policy chat with a fixed answer popup",
+        "evidence": [
+          "app.js"
+        ],
+        "detail": "Size, cooldown, risk appetite and target asset, without page reflow."
+      },
+      {
+        "id": 27,
+        "category": "ui",
+        "feature": "Queued market switching",
+        "evidence": [
+          "app.js"
+        ],
+        "detail": "A pair change waits for the open position to close."
+      },
+      {
+        "id": 28,
+        "category": "ui",
+        "feature": "Seeded sandbox with pause, resume and a simulated crash",
+        "evidence": [
+          "app.js"
+        ],
+        "detail": "Deterministic replay via ?seed=n; -250 bps crash ends in STOPPED, HALTED, Resume."
+      },
+      {
+        "id": 29,
+        "category": "ui",
+        "feature": "Illustrative vault calculator",
+        "evidence": [
+          "index.html"
+        ],
+        "detail": "Deposit, gross basis, protocol fee, net return."
+      }
+    ]
+  }
 }
