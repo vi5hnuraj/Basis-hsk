@@ -847,7 +847,8 @@ function downloadEvidence() {
       { note: 2, kind: 'fill', label: 'fill', tx: '0xc18527b20d320db000a49fd55e1bc96e8bba0a7a64a0e981f935bc78aebb8d9d' },
       { note: 2, kind: 'exit', label: 'converged', tx: '0x750bf71e9361afd0efdade86b98916ec35f17f2263cc620361b38cca9be19bec' }
     ].map((r) => ({ ...r, explorer: `https://testnet-explorer.hskchain.net/tx/${r.tx}` })),
-    receiptHead: S.receiptHead
+    receiptHead: S.receiptHead,
+    receiptHeadSource: 'modelled sandbox run — this is not the deployed session\'s receiptHead; the settledTestnetTxs hashes above are the on-chain evidence'
   };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);

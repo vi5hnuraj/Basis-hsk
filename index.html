@@ -405,14 +405,10 @@
 
 <div class="pop" id="chainPop" hidden role="dialog" aria-label="Receipt chain">
   <div class="pop-head">
-    <span>Receipt chain · <span id="chainHead">0x0000000000000000</span></span>
+    <span>Receipt chain · modelled head <span id="chainHead">0x0000000000000000</span></span>
     <button class="pop-x" id="chainClose" type="button" aria-label="Close receipt chain">&times;</button>
   </div>
   <div class="pop-body">
-    <div class="chain-list" id="chainList">
-      <span class="r-empty">No settled notes yet. Every fill and exit chains a receipt.</span>
-    </div>
-    <p class="chain-foot">Modelled chain from this page — click a row for its full hash.</p>
     <div class="chain-real">
       <span class="c-sec">Settled on HSKChain Testnet · chain 133</span>
             <a class="c-row real" href="https://testnet-explorer.hskchain.net/tx/0x861304a4291cb69640b2f559b1b02eabc09ea79f0d97345adf0828174dd4fd91" target="_blank" rel="noreferrer">
@@ -443,7 +439,12 @@
         <span class="c-top"><b>session</b><span class="c-val">contract</span><span class="c-hash">0x57a9…1515 ↗</span></span>
       </a>
     </div>
-    <p class="chain-foot">The eight rows above open real transactions on testnet 133.</p>
+    <p class="chain-foot">Every row above opens a real explorer page on testnet 133 — the eight transactions, then the session itself.</p>
+    <div class="chain-list" id="chainList">
+      <span class="r-empty">No settled notes yet. Every fill and exit chains a receipt.</span>
+    </div>
+    <p class="chain-foot">Modelled chain from this page — click a row for its full hash.</p>
+    
   </div>
 </div>
 <div class="pop" id="replyPop" hidden role="status" aria-live="polite">
@@ -453,6 +454,6 @@
   </div>
   <div class="pop-body reply" id="reply">Ask “what’s my pnl?”, “what’s my position?”, or “switch target to WBTC/USDT”. Policy still works: “max 1 USDT per trade”, “stop at 3% drawdown”.</div>
 </div>
-<script src="app.js?v=32"></script>
+<script src="app.js?v=34"></script>
 </body>
 </html>
