@@ -837,6 +837,12 @@ function downloadEvidence() {
     },
     decisions: S.log,
     receipts: S.receipts,
+    settledTestnetTxs: [
+      { note: 7, kind: 'fill', tx: '0xb78d1a79f2d2fce7f9bd58065a3bf1c728c4b4d93be64a511d6ef86667715fd4' },
+      { note: 1, kind: 'fill', tx: '0xde8488857da7bcbfbfd3292a5732d7ebe90a45ac8870f49dad8c9710efddc6fe' },
+      { note: 2, kind: 'fill', tx: '0x8047afc64de61c99661f6a54e1fe6c951b9964686ef77eca92e9ef77dda9cc3d' },
+      { note: 2, kind: 'exit', tx: '0xdddf34239fb3d34d3c007e88f1cdd27805a9e38ca87106801e476ee44c37f6c1' }
+    ].map((r) => ({ ...r, explorer: `https://testnet-explorer.hskchain.net/tx/${r.tx}` })),
     receiptHead: S.receiptHead
   };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
