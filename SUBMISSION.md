@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Repository | https://github.com/vi5hnuraj/Basis-hsk |
-| Demo video | _link added after recording_ |
+| Demo video | [youtu.be/J_nj-e9O4gY](https://youtu.be/J_nj-e9O4gY) — 3:36 narrated |
 | Network shown | HSKChain **Testnet, chain 133** |
 | Contracts | `BasisSession` · `BasisVault` · `ReferenceMarket` — 38 `forge test` cases passing |
 | Demo page | `basis/.deploy-clean/index.html` (no build step) |
@@ -42,7 +42,7 @@ without the agent being online or honest.
 | Adjust target assets | done | “trade WBTC”, “trade ETH”, “back to WHSK” — queued until the open position closes |
 | Built on HSK Chain | done | contracts and every fill on chain 133 |
 | Original work, built during the hackathon | done | own contracts and agent; external code used only as reference material |
-| Demo video + Git link | video pending, repo public | this file + `README.md` |
+| Demo video + Git link | done — video live, repo public | this file + `README.md` |
 
 ## 3. Deployed contracts (HSKChain Testnet, chain 133)
 

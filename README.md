@@ -11,7 +11,7 @@ guardrails it cannot widen, reverting rather than filling at a loss.
 |---|---|
 | Track | HSK Chain Horizon Hackathon · Seoul · **Track 1 — AI Agent Trading** |
 | Repository | [github.com/vi5hnuraj/Basis-hsk](https://github.com/vi5hnuraj/Basis-hsk) |
-| Demo video | *link added after recording* |
+| Demo video | [youtu.be/J_nj-e9O4gY](https://youtu.be/J_nj-e9O4gY) — 3:36 narrated walkthrough |
 | Live deployment | HSKChain **testnet, chain 133** — session [`0x57a9…1515`](https://testnet-explorer.hskchain.net/address/0x57a98e39635674edeb37a104fe16ff4a16751515) · vault [`0x7d8e…6125`](https://testnet-explorer.hskchain.net/address/0x7d8e0318564cd9abf907b942f7df5378433a6125) |
 | Contracts | `BasisSession`, `BasisVault`, `ReferenceMarket` — 38 forge cases passing (24 + 14) |
 | Run the demo | `python3 serve.py 4190` — no build step |
@@ -346,6 +346,6 @@ deployment on chain 133 with two completed graded cycles (+0.074803 on 15.000000
 on the fair side; a page that reads that session's equity, notes and size budget from the testnet RPC;
 and mainnet router, factory, pool and token addresses confirmed by contract calls on chain 177.
 
-**Not done:** a demo video (pending); a mainnet session (needs real HSK for gas, and is required only
+**Not done:** a mainnet session (needs real HSK for gas, and is required only
 after demo-day selection); signed HashKey Exchange order access — the exchange side is a price
 reference.

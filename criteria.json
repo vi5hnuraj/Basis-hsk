@@ -8,7 +8,7 @@
   "demo": {
     "command": "python3 serve.py 4190",
     "url": "http://127.0.0.1:4190",
-    "video": null
+    "video": "https://youtu.be/J_nj-e9O4gY"
   },
   "network": {
     "name": "HSKChain Testnet",
@@ -269,11 +269,11 @@
     {
       "id": "demo_video_and_git",
       "requirement": "Provide a demo video and a Git link.",
-      "status": "partial",
+      "status": "met",
       "evidence": {
         "repository": "https://github.com/vi5hnuraj/Basis-hsk",
-        "video": null,
-        "detail": "Repository is public and complete; the demo video link is added on upload."
+        "video": "https://youtu.be/J_nj-e9O4gY",
+        "detail": "Public repository plus a 3:36 narrated demo covering the two-price thesis, the cost-netted loop, the on-chain guardrails, the chat controls, the crash and permissionless stop, the eight real chain-133 transactions, and the sworn-prediction grading."
       }
     }
   ],
