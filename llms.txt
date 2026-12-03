@@ -11,7 +11,9 @@ Track 1 (AI Agent Trading), HSK Chain Horizon Hackathon, Seoul.
 - Live deployment: HSKChain testnet, chain 133. Session `0x57a98e39635674edeb37a104fe16ff4a16751515`, vault `0x7d8e0318564cd9abf907b942f7df5378433a6125`.
 - Two graded cycles: 15.000000 → 15.074803 test USDT, 2 sworn notes, 2 hits / 0 misses.
 - Tests: 38 Foundry cases passing (`forge test`).
-- Run the demo: `python3 serve.py 4190` → http://127.0.0.1:4190
+- Live demo: https://basis-nine-psi.vercel.app — static page plus one price-proxy function; no keys or env vars needed.
+- Demo video: https://youtu.be/J_nj-e9O4gY (3:36, narrated walkthrough).
+- Run the demo locally: `python3 serve.py 4190` → http://127.0.0.1:4190
 
 ## Docs
 

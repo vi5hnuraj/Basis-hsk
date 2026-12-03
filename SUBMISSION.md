@@ -87,14 +87,17 @@ Nothing on the page pretends a modelled number is on chain: the sandbox card is 
 
 ## 5. Demo walkthrough (what the video shows)
 
-| # | Beat | Time |
+| # | Section | Starts |
 |---|---|---|
-| 1 | Hero: the thesis — two prices, one operator | 10s |
-| 2 | Live strip: HashKey ticker beside the on-chain pool, real addresses | 15s |
-| 3 | Chat: ask PnL, set `max 1 USDT per trade`, `stop at 3% drawdown`, ask again | 45s |
-| 4 | Switch market: `Trade WBTC` queues, then applies itself when the position closes | 25s |
-| 5 | Crash: pool −250 bps → `STOPPED` row, badge `HALTED`, `Resume` | 25s |
-| 6 | Log filter, then Evidence JSON + footer contract links | 25s |
+| 1 | The thesis: two prices, one operator | 0:00 |
+| 2 | The decision loop, cost-netted, with the prediction committed on chain first | 0:20 |
+| 3 | The guardrails, written in Solidity and not widenable by the agent | 0:44 |
+| 4 | Vault economics: shares, high-water-mark fee, bounded operator-reported NAV | 1:10 |
+| 5 | Conversational control: PnL, size cap, drawdown, cooldown, asset switch | 1:40 |
+| 6 | The crash: `STOPPED` row, permissionless `emergencyExit()` | 2:05 |
+| 7 | The eight real transactions on chain 133, opened on the explorer | 2:27 |
+| 8 | Sworn predictions graded, receipts keccak-chained | 2:53 |
+| 9 | Originality, the 38 passing tests, close | 3:13 |
 
 Run locally: `python3 serve.py 4190` from the repo root → http://127.0.0.1:4190 — or use the hosted page, https://basis-nine-psi.vercel.app
 

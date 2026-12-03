@@ -7,7 +7,7 @@
   "repository": "https://github.com/vi5hnuraj/Basis-hsk",
   "demo": {
     "command": "python3 serve.py 4190",
-    "url": "http://127.0.0.1:4190",
+    "local_url": "http://127.0.0.1:4190",
     "live_url": "https://basis-nine-psi.vercel.app",
     "video": "https://youtu.be/J_nj-e9O4gY"
   },

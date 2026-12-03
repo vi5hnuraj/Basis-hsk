@@ -193,6 +193,7 @@ cd contracts && forge test && forge build       # 38 passing
 
 python3 serve.py 4190                            # dashboard + live ticker proxy
 # http://127.0.0.1:4190 — hero reads HashKey's live price and chain 133 slot0
+# no install needed: the same page is hosted at https://basis-nine-psi.vercel.app
 
 cd agent && npm install
 node agent.mjs --sim 20                          # no keys needed

@@ -82,7 +82,8 @@ Two graded cycles: 15.000000 → **15.074803** test USDT, 2 sworn notes, 2 hits 
 ## How to run
 
 ```bash
-# demo page: http://127.0.0.1:4190
+# demo page: hosted at https://basis-nine-psi.vercel.app
+#            locally http://127.0.0.1:4190
 python3 serve.py 4190
 
 # contracts
