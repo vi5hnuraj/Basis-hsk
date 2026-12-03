@@ -14,7 +14,7 @@ guardrails it cannot widen, reverting rather than filling at a loss.
 | Demo video | [youtu.be/J_nj-e9O4gY](https://youtu.be/J_nj-e9O4gY) — 3:36 narrated walkthrough |
 | Live deployment | HSKChain **testnet, chain 133** — session [`0x57a9…1515`](https://testnet-explorer.hskchain.net/address/0x57a98e39635674edeb37a104fe16ff4a16751515) · vault [`0x7d8e…6125`](https://testnet-explorer.hskchain.net/address/0x7d8e0318564cd9abf907b942f7df5378433a6125) |
 | Contracts | `BasisSession`, `BasisVault`, `ReferenceMarket` — 38 forge cases passing (24 + 14) |
-| Run the demo | `python3 serve.py 4190` — no build step |
+| Run the demo | **live:** [basis-nine-psi.vercel.app](https://basis-nine-psi.vercel.app) · locally: `python3 serve.py 4190` — no build step |
 | Mainnet (177) | router, factory, pool and tokens verified on chain; deploy follows demo-day selection |
 
 Requirement-by-requirement mapping: [SUBMISSION.md](SUBMISSION.md) ·

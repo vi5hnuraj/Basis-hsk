@@ -8,7 +8,7 @@
 | Demo video | [youtu.be/J_nj-e9O4gY](https://youtu.be/J_nj-e9O4gY) — 3:36 narrated |
 | Network shown | HSKChain **Testnet, chain 133** |
 | Contracts | `BasisSession` · `BasisVault` · `ReferenceMarket` — 38 `forge test` cases passing |
-| Demo page | `basis/.deploy-clean/index.html` (no build step) |
+| Demo page | **live:** [basis-nine-psi.vercel.app](https://basis-nine-psi.vercel.app) · local: `python3 serve.py 4190` (no build step) |
 | Mainnet | deploy script and config ready; deployment follows demo-day selection |
 
 ---
@@ -96,7 +96,7 @@ Nothing on the page pretends a modelled number is on chain: the sandbox card is 
 | 5 | Crash: pool −250 bps → `STOPPED` row, badge `HALTED`, `Resume` | 25s |
 | 6 | Log filter, then Evidence JSON + footer contract links | 25s |
 
-Run locally: `python3 serve.py 4190` from the repo root → http://127.0.0.1:4190
+Run locally: `python3 serve.py 4190` from the repo root → http://127.0.0.1:4190 — or use the hosted page, https://basis-nine-psi.vercel.app
 
 ## 6. Originality
 
